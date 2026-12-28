@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "missionId": "SPARK-IRAN-ECOSYSTEM-001",
+  "canonicalIssue": "https://github.com/moja106/spark-solar-lifecycle/issues/1",
+  "canonicalCharter": {
+    "path": "missions/SPARK-IRAN-ECOSYSTEM-001/00-MISSION-CHARTER.md",
+    "revision": "2.0.0",
+    "status": "PROPOSED_FOR_OWNER_ACCEPTANCE"
+  },
+  "canonicalResearchPlan": "missions/SPARK-IRAN-ECOSYSTEM-001/01-RESEARCH-EXECUTION-PLAN.md",
+  "requirements": [
+    "requirements/REQUIREMENTS-BASELINE.md",
+    "requirements/IRAN-ECOSYSTEM-PRODUCT-REQUIREMENTS.md",
+    "requirements/ACCEPTANCE-CRITERIA.md"
+  ],
+  "architecture": [
+    "architecture/DOMAIN-MODEL-BASELINE.md",
+    "architecture/DOMAIN-MODEL-IRAN-ECOSYSTEM.md",
+    "architecture/ADR-SPARK-011-PLATFORM-BASELINE.md"
+  ],
+  "governanceProtocols": [
+    "HAGEP-1.3.1",
+    "APPLY-ASAMES-1.0.0",
+    "ASAMES-CORPUS-GATE-001",
+    "GAOE",
+    "RSP-1.1.0",
+    "PSP-1.0"
+  ],
+  "platformBaseline": {
+    "android": ["Kotlin", "Jetpack Compose", "Room/SQLite"],
+    "web": ["TypeScript", "React", "Vite", "IndexedDB", "Service Worker"],
+    "shared": ["versioned JSON schemas", "canonical fixtures", "cross-platform conformance tests"],
+    "offlineFirst": true,
+    "mandatoryBackend": false,
+    "gis": "prototype-gated"
+  },
+  "currentMain": "d102d6a8581242a22c1398c4842fa7c9190160a4",
+  "mergedPR": 4,
+  "activeGovernanceBranch": "governance/spark-mission-realignment-001",
+  "supersession": {
+    "legacyMission": "archive/legacy-mission/",
+    "supersededCharterRevision": "1.x",
+    "supersededResearchPlanRevision": "1.x"
+  },
+  "acceptanceState": {
+    "registered": true,
+    "corrected": "PROPOSED",
+    "implemented": "GOVERNANCE_PR_PENDING",
+    "tested": "PENDING_CI",
+    "verified": "PENDING_CI_AND_REVIEW",
+    "ownerAccepted": false
+  }
+}

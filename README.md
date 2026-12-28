@@ -1,63 +1,70 @@
-# SPARK — Solar Power Plant Lifecycle & Knowledge Management System
+# SPARK — پلتفرم هوشمندی چرخه عمر، مهندسی و مدیریت انرژی خورشیدی
 
-**Mission:** `SPARK-FOUNDATION-001`  
-**Primary jurisdiction and market:** Iran  
-**Languages:** Persian (primary knowledge/UI) and English technical identifiers  
-**Targets:** Android and Web; offline-capable operation is a core requirement  
-**Governance:** GAOE-governed, evidence-driven development
+**مأموریت مرجع:** SPARK-IRAN-ECOSYSTEM-001  
+**بازار اصلی:** ایران  
+**محصول:** SPARK — Solar Lifecycle Intelligence, Engineering & Management Platform  
+**شاخه مرجع:** main  
+**Issue مرجع:** https://github.com/moja106/spark-solar-lifecycle/issues/1
 
-SPARK is an independent software product and research knowledge system intended to support the complete lifecycle of solar power plants: opportunity discovery, resource and site assessment, feasibility, permitting, engineering, financing, procurement, EPC/construction, commissioning, operations, maintenance, repowering, decommissioning and recycling.
+SPARK محیط حرفه‌ای یکپارچه برای پژوهش، یادگیری تخصصی، مهندسی، مشاوره، تصمیم‌سازی و مدیریت چرخه عمر نیروگاه‌های خورشیدی است. مأموریت عملیاتی آن پشتیبانی از یک شرکت اصلی است که تمام یا بخشی از مسئولیت‌های توسعه و چرخه عمر نیروگاه‌های خود را به صاحب مأموریت تفویض می‌کند. آن شرکت می‌تواند چندین پروژه، سایت و نیروگاه داشته باشد و هر پروژه می‌تواند ذی‌نفعان و طرف‌های قراردادی متعدد داشته باشد.
 
-## Product boundaries
+## سه قابلیت یکپارچه محصول
 
-SPARK is not merely a document library, a PV yield calculator, or a project tracker. Its intended capabilities combine:
-- Traceable, searchable technical, legal, regulatory and commercial knowledge.
-- Site screening and GIS-based spatial analysis.
-- Engineering and energy-yield models with explicit assumptions and validation.
-- Feasibility, financial and sensitivity models.
-- Permitting, compliance, project, contract, procurement and construction workflows.
-- Asset management, monitoring, O&M, performance and lifecycle-cost analysis.
-- Lifecycle reporting, audit trails, data provenance and export.
+1. **محیط پژوهش و دانش حرفه‌ای:** پژوهش مستند، یادگیری ساختاریافته، مدیریت منابع، شواهد، عدم‌قطعیت و بلوغ شایستگی.
+2. **میزکار مهندسی و مشاوره:** تحلیل فنی، GIS، امکان‌سنجی، مالی، حقوقی، مقرراتی، تأمین، EPC، بهره‌برداری و تولید خروجی حرفه‌ای.
+3. **سامانه مدیریت عملیاتی چرخه عمر:** مدیریت مأموریت شرکت، پروژه‌ها، سایت‌ها، دارایی‌ها، ذی‌نفعان، قراردادها، اسناد، تصمیم‌ها، ریسک‌ها، هزینه‌ها، مسئولیت‌ها و شواهد.
 
-Technology options must be evaluated rather than assumed: utility-scale PV (including PERC/TOPCon/HJT, bifacial and thin-film), fixed and tracking structures, CSP, PV+BESS and context-dependent alternatives. Inclusion in research does not imply suitability or commercial viability in Iran.
+این سه قابلیت باید بر مدل دامنه و معماری ردیابی مشترک متکی باشند. SPARK محصول CRM چندمشتری نیست؛ قابلیت‌های ارتباطی و CRM فقط ابزارهای فرعی برای مدیریت مأموریت شرکت اصلی و طرف‌های پروژه هستند.
 
-## Current status
+## دامنه چرخه عمر
 
-**FOUNDATION BOOTSTRAP — NOT A WORKING PRODUCT.** This repository has been initialized with the mission charter, governance, research and evidence framework. No engineering calculator, GIS engine, legal database, production application, Android package or validated feasibility model is claimed at this stage.
+از مأموریت شرکت و فرصت پروژه تا غربالگری بازار و سایت، منابع خورشیدی، امکان‌سنجی، ساختار سرمایه‌گذاری، زمین و اتصال شبکه، مجوزها، مهندسی، تأمین، EPC، ساخت، راه‌اندازی، تحویل، بهره‌برداری، نگهداری، بهینه‌سازی، بازتوانی، برچیدن، استفاده مجدد و بازیافت.
 
-## Start here
+## یازده حوزه R01–R11
 
-1. Read [Mission Charter](missions/SPARK-FOUNDATION-001/00-MISSION-CHARTER.md).
-2. Read [Operational State](operations/STATE.md).
-3. Review [Research Master](missions/SPARK-FOUNDATION-001/01-RESEARCH-MASTER.md) and [Evidence Register](research/EVIDENCE-REGISTER.md).
-4. Track execution in the canonical [GitHub Mission Issue](https://github.com/moja106/spark-solar-lifecycle/issues/1) once created.
+- R01 هوشمندی بازار و مدل‌های کسب‌وکار خورشیدی
+- R02 زمین، منابع خورشیدی و GIS
+- R03 مهندسی فنی و طراحی نیروگاه
+- R04 تحلیل مالی و اقتصادی
+- R05 هوشمندی حقوقی و مقرراتی ایران
+- R06 تأمین و زنجیره عرضه
+- R07 مأموریت تجاری و تعامل با شرکت اصلی
+- R08 توسعه، EPC و ساخت
+- R09 راه‌اندازی، بهره‌برداری و مدیریت دارایی
+- R10 دانش پژوهشی و هوشمندی اسناد
+- R11 میزکار مشاوره و خروجی‌های حرفه‌ای
 
-## Research integrity
+## پلتفرم مصوب
 
-- Prefer primary official sources, original research and current technical documentation.
-- Record source, publisher, publication/effective dates, access date, jurisdiction, exact claim supported, limitations and verification status.
-- Distinguish measured data, modeled estimates, assumptions, forecasts and professional judgment.
-- Never interpolate annual energy or economic data into monthly observations without a defensible method and explicit labeling.
-- Never present a GIS suitability class as proof of land availability, ownership, permitting or grid access.
-- Separate legal text from interpretation; track amendments, repeal and effective dates.
-- Respect copyright and licensing. Do not republish protected standards or proprietary datasets without permission.
-- Do not claim a model is validated merely because it runs.
+ADR-SPARK-011 به‌عنوان baseline موقت مورد تأیید مالک است:
+- Android: Kotlin، Jetpack Compose، Room/SQLite.
+- Web: TypeScript، React، Vite، IndexedDB و Service Worker.
+- معناشناسی مشترک: JSON Schema نسخه‌دار، fixtureهای canonical و آزمون‌های conformance.
+- هسته offline-first و بدون الزام به backend برای گردش‌کارهای تک‌کاربره.
+- انتخاب GIS و قابلیت‌های geospatial آفلاین همچنان نیازمند prototype و شواهد است.
 
-## Architecture direction
+تأیید baseline به معنی پیاده‌سازی، اعتبارسنجی یا آمادگی تولید نیست.
 
-The initial product architecture is a **modular monolith candidate**, not a final technology decision. Domain boundaries, data lifecycle, offline synchronization, security, GIS requirements, numerical reproducibility and Android/Web deployment must be researched before selecting the implementation stack. Avoid premature microservices and unnecessary infrastructure.
+## حاکمیت و شواهد
 
-GAOE governs mission scope, decisions, evidence, changes, verification and owner acceptance. GAOE is not a mandatory runtime dependency of the SPARK application.
+GAOE حاکم بر مأموریت، اسناد، پژوهش، تصمیم‌ها، تغییرات، اجرا و ممیزی است؛ GAOE وابستگی runtime محصول SPARK نیست. HAGEP-1.3.1، APPLY-ASAMES-1.0.0، ASAMES-CORPUS-GATE-001، RSP-1.1.0 و PSP-1.0 در حوزه مربوط اعمال می‌شوند.
 
-## Governance
+وضعیت‌ها باید تفکیک شوند: DISCOVERED → RESEARCHED → PROPOSED → APPROVED → IMPLEMENTED → TESTED → VERIFIED → ACCEPTED.
 
-The project follows evidence-driven governance:
-- Finding, Proposal, Decision, Design, Implementation, Test, Verification and Owner Acceptance are distinct states.
-- Scope expansion requires an explicit rationale and decision.
-- A feature is not complete without acceptance criteria and test evidence.
-- Legal, financial, safety, grid and engineering outputs must expose assumptions and limitations.
-- Destructive, external, costly, publishing and account-administration actions require owner approval.
+CI موفق، research report، design یا وجود source code به معنی پذیرش محصول نیست.
 
-## License and data
+## وضعیت فعلی
 
-No open-source license is currently declared. Do not assume that repository contents may be reused without restriction. Public repository visibility does not grant rights to third-party documents, standards, datasets, maps, software or images.
+مخزن شامل Web prototype با ثبت شرکت/طرف، فرصت، پروژه و سایت، قراردادهای داده و غربالگری مالی اولیه است. CI روی commit مرجع main موفق بوده است. این شواهد به معنی تکمیل SPARK نیست. Android native، GIS جامع، corpus مقرراتی معتبر، مدل‌های مهندسی و مالی مستقل‌اعتبارسنجی‌شده، گردش‌کار یکپارچه کامل، آزمون آفلاین واقعی و backup/restore کامل همچنان باز هستند.
+
+## راهبری
+
+- شروع کار: [START_HERE.md](START_HERE.md)
+- منشور canonical: [Mission Charter](missions/SPARK-IRAN-ECOSYSTEM-001/00-MISSION-CHARTER.md)
+- برنامه پژوهش: [Research Execution Plan](missions/SPARK-IRAN-ECOSYSTEM-001/01-RESEARCH-EXECUTION-PLAN.md)
+- ثبت مرجعیت: [Mission Authority Register](governance/MISSION-AUTHORITY-REGISTER.md)
+- گزارش corpus gate: [Corpus Gate Report](governance/CORPUS-GATE-REPORT.md)
+- وضعیت عملیاتی: [Operations State](operations/STATE.md)
+- مأموریت GitHub: [Issue #1](https://github.com/moja106/spark-solar-lifecycle/issues/1)
+
+SPARK-FOUNDATION-001 تاریخچه بنیان‌گذاری است و بر تعریف مأموریت حاضر تقدم ندارد. اسناد معتبر و کار فنی تاریخی حفظ شده‌اند؛ مسیرهای متعارض به‌عنوان مرجع اجرایی غیرفعال شده‌اند.

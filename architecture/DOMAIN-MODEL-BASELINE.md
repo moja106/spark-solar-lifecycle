@@ -1,39 +1,44 @@
 # SPARK Domain Model Baseline
 
-Artifact: SPK-DOM-BASE-001  
-Revision: 0.1.0  
-State: PROVISIONAL DESIGN; validation pending.
+**Artifact:** SPK-DOM-BASE-001  
+**Revision:** 2.0.0  
+**State:** PROPOSED DESIGN — implementation/conformance pending
 
-## Principles
-1. Project records are separate from shared reference knowledge.
-2. Stable identifiers are immutable; labels are localizable.
-3. Persist timestamps in UTC ISO 8601; render Jalali/Gregorian according to locale.
-4. Every physical quantity carries a unit; monetary values carry currency, price date and nominal/real basis.
-5. Evidence records preserve source, publisher, dates, scope, grade, status and limitations.
-6. Model outputs preserve model/version, inputs, assumptions, units and uncertainty; they are not silently promoted to measurements or guarantees.
-7. Records are exportable in a documented versioned format with attachment checksums.
-8. No synchronization or multi-user conflict policy is implied in the first single-user slice.
+## 1. Core aggregate and bounded contexts
 
-## Initial aggregates
-- Project: identity, title, lifecycle stage, jurisdiction, location, capacity hypothesis, technology hypothesis, status and timestamps.
-- Site: project link, geometry/location, CRS, land/tenure status, constraints and source references.
-- EvidenceSource: publisher, title, URL/identifier, publication/access dates, type, license, checksum, grade and status.
-- Claim: statement, scope, evidence links, limitations, grade and verification status.
-- DocumentAsset: file metadata, media type, size, SHA-256, license/classification and storage reference.
-- Assumption: parameter, typed value, unit, basis/date, source, owner and validity period.
-- CalculationRun: model/version, input/output snapshots, units, warnings and reproducibility metadata.
-- Obligation: legal/source link, authority, applicability, due date, responsible party, status and discharge evidence.
-- Task: action, owner, due date, dependencies, status and evidence.
-- DecisionRecord: alternatives, criteria, assumptions, rationale, authority and timestamp.
-- Asset and WorkOrder are later lifecycle aggregates, not part of the initial slice.
+- **Principal Engagement:** company, mandate, scope, delegated authority, responsibilities, contract, service and engagement history.
+- **Party & Stakeholder:** organization, person, contact, contextual role assignment and relationship.
+- **Project Development:** project, alternative, lifecycle stage, work package, milestone, dependency, cost, commitment, risk, issue and decision.
+- **Site & Land:** site, parcel, geometry, CRS, land right, land-use/environmental constraint, access and grid reference.
+- **Plant Engineering:** configuration, technology, equipment model, electrical design, storage, resource dataset, yield assessment and calculation.
+- **Commercialization & Finance:** revenue route, tariff version, electricity contract, scenario, cash flow, finance, tax, FX and financial metric.
+- **Regulatory:** instrument, provision, applicability, obligation, permit, application, approval and compliance evidence.
+- **Procurement & EPC:** manufacturer, product, certificate, warranty, supplier, quote, bid, purchase order, delivery, EPC contract, inspection and nonconformity.
+- **Commissioning & Operations:** commissioning test, handover, asset, meter, telemetry, production, incident, maintenance, spare and warranty claim.
+- **Knowledge & Evidence:** source, claim, evidence assessment, research finding, assumption, document/version, competency, learning objective and knowledge gap.
+- **Consulting & Reporting:** due diligence, assessment, report template, report, section, deliverable and artifact manifest.
 
-## First vertical slice
-Create, list, inspect and edit a solar project; record title, Iran jurisdiction, optional province/city/site note, capacity hypothesis (MWp), technology hypothesis and lifecycle stage; persist locally; reopen offline; search/filter; export a versioned backup; validate/import it into a clean profile; preserve stable IDs and timestamps. Display that user-entered values are hypotheses, not validated engineering or legal facts.
+## 2. Relationship invariants
 
-Excluded: GIS suitability, yield, tariff/finance calculations, legal applicability conclusions, sync, collaboration and telemetry.
+- One principal company engagement can own/coordinate N projects and N contracts.
+- Each project can involve N organizations/persons through contextual project-party roles.
+- Project 1:N sites; site 1:N parcels; project 1:N plant configurations and financial scenarios.
+- Project 1:N work packages, milestones, permits, contracts, risks, decisions and evidence.
+- Commissioned project 1:N plant assets; asset 1:N production, maintenance, incidents and warranty events.
+- Claim/evidence N:M source, assumption, calculation, decision and report.
+- A party role is not a global mutually exclusive party type.
+- A party participating in one project does not become an independent SPARK customer by default.
 
-## Lifecycle codes
-OPPORTUNITY, RESOURCE_ASSESSMENT, REGIONAL_SCREENING, SITE_DUE_DILIGENCE, GRID_FEASIBILITY, TECHNICAL_FEASIBILITY, LEGAL_PERMITS, FINANCIAL_FEASIBILITY, PROCUREMENT_EPC, CONSTRUCTION, COMMISSIONING, OPERATIONS_MAINTENANCE, REPOWERING, DECOMMISSIONING.
+## 3. Data semantics
 
-## Open validation
-Project scale, roles, required fields, location representation, units, attachments, local encryption and retention require discovery. Project metadata is not evidence of legal or engineering validation.
+Use stable IDs, UTC timestamps, versioned schemas, explicit relationship IDs and canonical serialization. Physical quantities require value, unit, dimension and basis. Currency requires decimal amount, currency code, scale (IRR/toman), price date and nominal/real basis. Distinguish kWp DC, kWac, MWp, MWac, kWh and kW. Never infer missing units or dates.
+
+Evidence and derived results retain source, publisher, dates, jurisdiction, applicability, grade, status, limitations, model/version, input snapshots, assumptions, uncertainty and execution time.
+
+## 4. Platform mapping
+
+Web IndexedDB and Android Room adapters must preserve shared domain semantics and IDs. Canonical JSON schemas and fixtures are the interchange contracts. Golden tests cover relationship round-trip, units, decimal precision, Persian/Latin strings, Jalali rendering, migration, backup/restore and unsupported schema versions.
+
+## 5. Open design decisions
+
+Encryption and key recovery, attachment storage, full-text Persian search, GIS package/offline cache, decimal arithmetic, sync/conflict semantics and report-template extensibility require evidence and ADRs. This model is not implemented or owner-accepted in full.

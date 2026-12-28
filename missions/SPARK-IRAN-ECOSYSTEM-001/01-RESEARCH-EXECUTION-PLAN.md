@@ -1,93 +1,81 @@
-# SPARK-IRAN-ECOSYSTEM-001 — Research Execution Plan
+# SPARK-IRAN-ECOSYSTEM-001 — برنامه مرجع اجرای پژوهش
 
-**Status:** ACTIVE / baseline plan; domain research not complete  
-**Market:** Iran  
-**As-of baseline:** 2026-12-28  
-**Parent:** `missions/SPARK-IRAN-ECOSYSTEM-001/00-MISSION-CHARTER.md`
+**Revision:** 2.0.0  
+**Status:** ACTIVE — پژوهش کامل نشده است  
+**Market priority:** Iran  
+**Parent:** 00-MISSION-CHARTER.md
 
-## Research protocol
+## 1. هدف
 
-For every claim or dataset:
-- Capture exact claim, publisher, title, source URL/document number, publication/effective/access dates, geography, technology and capacity scope, units, method, license, limitations and evidence grade.
-- Prefer the issuing authority's signed instrument, official gazette, official portal, official technical code or primary dataset. Secondary reporting is a discovery route, not a substitute.
-- Preserve conflicting versions and determine applicability, amendment, repeal and supersession status.
-- Never put a tariff, legal obligation, technical threshold, equipment price or resource yield into a production calculation merely because it appears in a search result.
-- Separate current, historical, proposed, expired, conditional and unknown records.
-- Every model input must be traceable to a source or explicitly labeled user assumption.
-- Research outputs must be converted into requirements, data schemas, calculation specifications, workflows and tests.
+این برنامه، پژوهش جامع و قابل ردیابی R01–R11 را به دانش حرفه‌ای، requirement، مدل داده، specification محاسبات، workflow، آزمون و deliverable تبدیل می‌کند. پژوهش نباید به تولید خلاصه یا جمع‌آوری لینک محدود شود.
 
-## Workstreams and required completion outputs
+## 2. پروتکل اجرا
 
-| ID | Workstream | Required research outputs | Product outputs |
-|---|---|---|---|
-| R01 | Iran market intelligence | Capacity, pipeline, generation, demand, geography, customer segments, participants, competition, policy and market updates | Source-backed indicators, regional opportunity map, market participant directory |
-| R02 | Site/land/GIS | Solar resource, climate, terrain, parcels, land use, environment, roads, substations, grid data, licensing | Site registry, layer catalogue, suitability screening, provenance and GIS import/export |
-| R03 | Technical engineering | PV system design, energy yield, losses, degradation, electrical design, grid interface, standards | Versioned engineering calculation contracts, assumptions, golden vectors |
-| R04 | Financial/economic | CAPEX/OPEX, revenue models, financing, tax, FX, inflation, real/nominal, cash flow, NPV/IRR/LCOE/DSCR | Scenario engine, sensitivities, audit trail and financial reports |
-| R05 | Legal/regulatory | Laws, bylaws, ministerial/SATBA instruments, permits, contracts, grid codes, tax and compliance | Versioned legal records, applicability rules, permitting workflows |
-| R06 | Procurement/suppliers | Manufacturers, products, technical compliance, certificates, warranty, local availability, quotations, delivery and FX | Product catalogue, supplier CRM, bid evaluation and compatibility |
-| R07 | Business development/CRM | Client personas, lead sources, qualification, sales process, advisory fees, partner ecosystem | Client/contact/opportunity pipeline, activities, proposal and contract records |
-| R08 | Development/EPC | Development stages, land/permits/grid, engineering, procurement, contract administration, construction, QA/QC and handover | WBS, milestones, schedule, cost, risk, change, contractor and evidence controls |
-| R09 | Operations/assets | Metering, SCADA/inverter data, performance, availability, faults, O&M, warranty, spares, revenue and repowering | Asset register, production import, KPI, maintenance and lifecycle |
-| R10 | Knowledge/documents | Standards, manuals, legal instruments, studies, contracts, project files, licensing and update practices | Searchable evidence-linked knowledge base and offline document library |
-| R11 | Consulting workbench | Report structures, due diligence, feasibility, investment memos, tender analysis, client deliverables | Persian report generation, reusable templates, traceable tables/charts and exports |
+- RSP-1.1.0 برای پژوهش علمی و تولید دانش؛ چهار بخش discovery، architecture، production و validation.
+- PSP-1.0 برای sprint پیاده‌سازی نرم‌افزار؛ مراحل CORE، SHELL، INTEGRATION TESTING — CORE IN SHELL، FINAL INTEGRATION & DELIVERY.
+- Sprint Record و Handover Package خروجی Stage 4 در PSP هستند، نه stage پنجم.
+- هر ادعا باید claim ID، ناشر، URL/شناسه سند، تاریخ انتشار/اثر/دسترسی، jurisdiction، applicability، evidence grade، محدودیت و ارتباط با requirement/decision داشته باشد.
+- A: سند اولیه authoritative و مستقلاً بررسی‌شده؛ B: منبع اولیه معتبر یا secondary authoritative؛ C: ثانویه/ناقص؛ D: ضعیف/تأییدنشده؛ X: مردود/نامعتبر/منسوخ.
+- منابع متعارض حفظ و resolution مستند شود. lead کشف‌شده به verified تبدیل نشود.
+- هیچ نرخ، تعرفه، قانون، threshold فنی، قیمت یا yield بدون منبع و applicability معتبر وارد default تولیدی نمی‌شود.
 
-## Iran market model questions
+## 3. Workstreams
 
-Research the legal and commercial distinction between:
-1. SATBA guaranteed purchase / feed-in arrangements.
-2. Green electricity exchange (تابلوی برق سبز).
-3. Bilateral electricity contracts.
-4. Industrial renewable procurement obligations and compliance mechanisms (including Article 16 of the Knowledge-Based Production Leap Law, subject to exact applicability).
-5. Self-consumption, captive and behind-the-meter generation.
-6. Distributed, rooftop, small-scale, utility-scale and aggregated/support programs.
-7. Project development, investment partnership, EPC, O&M and asset-management services.
-8. Financing, leasing, equipment credit, bank facilities and private investment.
+### R01 — بازار و مدل کسب‌وکار
+ظرفیت نصب‌شده و در حال توسعه، تولید، تقاضا، جغرافیا، بازیگران، رقبا، زنجیره ارزش، بخش مصرف‌کننده، سیاست و مسیر تجاری. خروجی: dataset نسخه‌دار، market map، opportunity intelligence و commercialization routes.
 
-For each model capture eligibility/capacity, permits, contract counterparty, revenue/pricing formula, settlement, payment timing, risk allocation, grid obligations, required data and documents, transition/termination rules and the authoritative instrument. Do not assume one sales model or tariff applies to every capacity or customer.
+### R02 — زمین، منبع و GIS
+GHI/DNI/DHI، اقلیم، توپوگرافی، parcel، کاربری زمین، محیط زیست، راه، پست و شبکه. برای هر layer: ناشر، پوشش، رزولوشن، vintage، CRS، روش، اعتبار، مجوز، دسترسی، offline suitability و gap. خروجی: layer catalogue و روش غربالگری با exclusions قابل توضیح.
 
-## Institutional map to verify
+### R03 — مهندسی و طراحی
+PV/CSP/BESS/hybrid، module/inverter، structure، DC/AC، electrical، grid interface، energy yield، losses، degradation، reliability، water و O&M. هر مدل باید equation/method، units، boundary conditions، assumptions، uncertainty، version، reference vectors و limitations داشته باشد.
 
-Map actual current responsibilities and official process interfaces for Ministry of Energy, SATBA, Tavanir, Iran Grid Management Company, regional electricity companies, distribution companies, Iran Energy Exchange, environmental authorities, land authorities, municipalities/industrial estates where applicable, tax authorities, banks, insurers and relevant standards bodies. Institutional names in this list are research targets, not a claim that each authority is involved in every project.
+### R04 — اقتصاد و مالی
+CAPEX/OPEX، درآمد و قرارداد، cash flow پروژه/equity، NPV، IRR، LCOE، DSCR، finance، tax، insurance، FX، inflation، degradation، replacement، residual value، working capital و sensitivity. مدل پروژه و equity جدا؛ nominal/real و IRR/toman صریح؛ مدل screening را bankable معرفی نکنید.
 
-## GIS and resource dataset inventory
+### R05 — حقوق و مقررات ایران
+قانون، آیین‌نامه، بخشنامه، tariff، grid code، permit، نهاد، قرارداد، تعهد و تاریخ اثر. اصل سند صادرشده، اصلاحات، نسخ، پیوست‌ها، applicability و مسئولیت نهادی بررسی شود. خروجی: regulatory corpus نسخه‌دار و workflow مجوزها.
 
-For each candidate dataset capture provider, exact layer, spatial/temporal coverage, resolution, CRS, measurement/model method, vintage, validation, access mechanism, license/attribution, update cadence, offline suitability, size and known gaps. Distinguish:
-- long-term climatology from actual time series;
-- modeled resource from ground measurements;
-- regional screening from bankable site assessment;
-- distance to grid asset from available hosting capacity;
-- parcel polygon from verified legal title and land-use permission.
+### R06 — تأمین و زنجیره عرضه
+سازنده، محصول، datasheet، استاندارد، certificate، warranty، local availability، قیمت/تاریخ، ارز، واردات، حمل، گمرک، RFQ، tender و bid evaluation. ادعای فروشنده با سند مستقل تفکیک شود.
 
-## Engineering model inventory
+### R07 — مأموریت شرکت اصلی
+mandate، scope، delegated authority، مسئولیت، proposal، negotiation، contract، service level، حق‌الزحمه، طرف‌های تجاری و stakeholder relationship. مدل یک engagement اصلی و چند پروژه/قرارداد/ذی‌نفع است، نه چند مشتری مستقل.
 
-Every model specification must include purpose, applicability, equation/method, input/output schemas, units, reference conditions, loss categories, assumptions, model version, uncertainty, limitations, independent reference case and boundary tests. Prioritize a transparent screening model before advanced simulation. Evaluate PVsyst or other established tools for data exchange/integration; do not claim equivalence without validation.
+### R08 — توسعه، EPC و ساخت
+WBS، engineering coordination، procurement، schedule، cost، contract administration، QA/QC، HSE، claims، variations، progress و handover. خروجی: project controls و evidence-backed work packages.
 
-## Financial model inventory
+### R09 — commissioning، O&M و دارایی
+آزمون و grid synchronization، acceptance، telemetry، meter، generation، availability، performance، maintenance، incident، spare، warranty، repowering، decommissioning و recycling. خروجی: asset register، operational records و lifecycle decision support.
 
-Model project and equity cash flows separately. Declare currency, price date, nominal/real basis, inflation, FX path, tax treatment, debt terms, repayment, payment delay, tariff/indexation, degradation, availability, curtailment, replacement, salvage and residual value. Keep IRR root selection and cash-flow sign changes explicit. Provide scenario provenance and reproducibility.
+### R10 — دانش و اسناد
+taxonomy، source registry، document/version، search، Persian tokenization، license، checksum، retention، provenance، update cadence، knowledge gap و contradiction. خروجی: دانش آفلاین، جست‌وجو و پیوند evidence با claims و product capabilities.
 
-## Legal source hierarchy
+### R11 — میزکار مشاوره و deliverables
+due diligence، feasibility، engineering assessment، investment memo، regulatory report، procurement evaluation، EPC/project controls، commissioning dossier، asset report و executive report. خروجی باید فارسی‌محور، traceable، قابل بازتولید و قابل export باشد.
 
-1. Official Gazette / official legislation publication and issuing authority signed original.
-2. Official Ministry, SATBA, Tavanir, grid operator, exchange or regulator publication.
-3. Officially hosted consolidated text with amendment history.
-4. Credible legal database as an access/index aid, cross-checked against primary instrument.
-5. Industry association and reputable news as discovery leads only.
+## 4. بلوغ دانش
 
-Legal record status must include DISCOVERED, SCREENED, EXTRACTED, VERIFIED, CONFLICTED, SUPERSEDED or REJECTED. Record effective-from/effective-to and project applicability separately from publication date.
+برای هر حوزه و زیرحوزه: taxonomy، learning outcomes، prerequisite graph، competency levels (introductory / working / applied / advanced)، reading path، primary references، worked examples، practical exercises، self-assessment، gap register و ارتباط با product requirements. مسیر یادگیری باید از مبانی تا تحلیل تخصصی و تصمیم حرفه‌ای پیش برود.
 
-## Delivery sequence
+## 5. ترتیب پژوهش
 
-A. Corpus and source inventory;  
-B. Iran market/business model map;  
-C. Legal and grid instrument verification;  
-D. GIS/resource dataset catalogue and prototypes;  
-E. Engineering and financial model specifications and reference vectors;  
-F. Consultant personas, journey maps and requirements;  
-G. Product architecture and data contracts;  
-H. Vertical-slice implementation;  
-I. Advanced domain modules;  
-J. integrated scenario testing, release and handover.
+1. Corpus gate و تثبیت authority.
+2. نقش‌ها، mandate، lifecycle و decision rights.
+3. نقشه بازار و زنجیره ارزش ایران.
+4. corpus حقوقی/مقرراتی و مدل‌های تجاری.
+5. داده زمین/منبع/GIS و شبکه.
+6. مهندسی و مدل‌های yield.
+7. اقتصاد، مالی و حساسیت.
+8. تأمین، EPC، commissioning و O&M.
+9. taxonomy و برنامه بلوغ دانش.
+10. traceability از یافته تا requirements، architecture، implementation و test.
+11. validation مستقل و به‌روزرسانی منابع متغیر.
 
-A workstream is not complete because this plan exists. Completion requires its source corpus, analysis, accepted requirements, product implementation and verification evidence.
+## 6. خروجی اجباری هر بسته پژوهشی
+
+Research question، روش، corpus و manifest، claim/evidence register، تحلیل و synthesis، اختلاف‌ها و gaps، نتیجه و حدود اعتبار، پیشنهادهای قابل تصمیم، پیوند requirement/ADR، learning material و تمرین، و handover package با version و SHA-256.
+
+## 7. مرز پذیرش
+
+پژوهش تا زمانی که منبع، تاریخ، applicability، روش و محدودیت‌ها بررسی نشده، VERIFIED نیست. research report به‌تنهایی مدل یا محصول را قبول‌شده نمی‌کند. تکمیل R01–R11 و پذیرش دانش، outcome مستقل از software implementation است.

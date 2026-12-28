@@ -1,151 +1,87 @@
-# Requirements Baseline — SPARK-FOUNDATION-001
+# SPARK Requirements Baseline
 
 **Artifact:** SPK-REQ-BASE-001  
-**Revision:** 0.1.0  
-**Date:** 2026-12-28  
-**State:** EXECUTION BASELINE / PROVISIONAL — owner acceptance pending  
-**Traceability:** Mission Issue #1; Mission Charter; Research Master; Initial Findings
+**Revision:** 2.0.0  
+**Mission:** SPARK-IRAN-ECOSYSTEM-001  
+**State:** ACTIVE / PROPOSED — owner acceptance and domain validation pending
 
-## 1. Purpose and interpretation
+## 1. Product and operating mandate
 
-This document converts the established mission and the owner's confirmed platform direction into a first traceable requirements baseline. It is not a claim that stakeholder discovery, legal research, engineering validation or product implementation is complete.
+SPARK supports one principal company engagement under which the user performs delegated consulting, advisory, development, engineering-coordination and lifecycle-management responsibilities. The company may own/develop multiple projects and plants. Each project may involve multiple stakeholders and counterparties.
 
-The target is a lifecycle decision-support product for solar power plant projects, initially focused on Iran. The product consists of:
-- **Android application — primary product.**
-- **Static Web application — complementary product.**
+The product integrates:
+1. Research and professional knowledge environment.
+2. Engineering and consulting workbench.
+3. Operational lifecycle-management system.
 
-Both are required to provide useful functionality without depending on a continuously available SPARK backend. The Web product must be deployable as static assets. Android must be a genuine Android application; a WebView-only wrapper is not presumed acceptable.
+A multi-client CRM, customer-acquisition funnel or form-first workflow is not a defining product requirement. Party and organization records remain available for contextual project roles.
 
-## 2. Requirement status vocabulary
+## 2. Product requirements
 
-- **CONFIRMED:** explicitly established mission/owner constraint.
-- **DERIVED:** necessary consequence of a confirmed mission requirement.
-- **PROVISIONAL:** plausible product requirement requiring discovery or owner review.
-- **DEFERRED:** intentionally not decided pending evidence.
-- **OUT OF SCOPE:** excluded unless change control approves it.
-
-## 3. Product-level requirements
-
-| ID | Requirement | Status | Acceptance evidence |
-|---|---|---|---|
-| PR-001 | Deliver an Android application as the primary product. | CONFIRMED | Installable Android artifact; target-device test record. |
-| PR-002 | Deliver a functional Static Web application as a complementary product. | CONFIRMED | Static build deploys and core workflows run on supported browsers without an application server. |
-| PR-003 | Both platforms support useful offline operation. | CONFIRMED | Network-disabled workflow test with persisted data and documented boundaries. |
-| PR-004 | Do not require a SPARK-operated backend for core single-user workflows. | CONFIRMED | Core workflows work with backend/network unavailable. |
-| PR-005 | Keep domain rules, calculation specifications, validation and data schemas consistent across platforms where feasible. | DERIVED | Shared conformance tests and documented platform adapters. |
-| PR-006 | Support the full solar plant lifecycle from opportunity through end-of-life. | CONFIRMED | Lifecycle process coverage matrix and traceable implemented workflows. |
-| PR-007 | Prioritize Iran-specific law, institutions, climate, grid, land, market and supply-chain context. | CONFIRMED | Jurisdiction-tagged evidence and workflow coverage. |
-| PR-008 | Distinguish evidence, assumptions, estimates, forecasts, interpretations and recommendations. | DERIVED | Provenance and uncertainty visible in records and reports. |
-| PR-009 | Do not represent screening outputs as legal, engineering, investment or grid approval. | CONFIRMED | UI disclaimers, boundary tests and workflow controls. |
-| PR-010 | Preserve import/export, backup/restore and data migration capabilities. | PROVISIONAL | Round-trip and restore tests; format specification. |
-| PR-011 | Support Persian RTL and English technical identifiers. | CONFIRMED | RTL/LTR layout, search and mixed-script tests. |
-| PR-012 | Support Day and Night themes. | PROVISIONAL | Theme contrast and persistence tests. |
-
-## 4. Functional domain requirements
-
-### 4.1 Knowledge and evidence
-- FR-KN-001: Store searchable technical, legal, regulatory, commercial and operational knowledge records.
-- FR-KN-002: Every material claim can reference source identity, publisher, dates, jurisdiction, scope, evidence grade, limitations and verification status.
-- FR-KN-003: Preserve version history and supersession/amendment relationships.
-- FR-KN-004: Distinguish primary legal text from secondary interpretation and procedural guidance.
-- FR-KN-005: Search and filter by lifecycle stage, technology, geography, date, authority and status.
-
-### 4.2 Project and lifecycle management
-- FR-PM-001: Manage one or more plant projects and their lifecycle stage.
-- FR-PM-002: Maintain project identity, location, capacity, technology, stakeholders, milestones and status.
-- FR-PM-003: Track permits, obligations, dependencies, deadlines, documents and responsible parties.
-- FR-PM-004: Track feasibility assumptions, decisions, risks, actions and unresolved blockers.
-- FR-PM-005: Support project-level reports with source and assumption traceability.
-
-### 4.3 Solar resource and GIS
-- FR-GIS-001: Represent resource potential separately from physical constraints, environmental/legal exclusions, infrastructure proximity, grid capacity and land availability.
-- FR-GIS-002: Attach source, vintage, resolution, CRS, units, processing and license metadata to each spatial layer.
-- FR-GIS-003: Show exclusion reasons and allow sensitivity analysis of criteria/weights.
-- FR-GIS-004: Never infer land title, permitability or grid hosting capacity from resource suitability or proximity alone.
-- FR-GIS-005: Provide a staged path from regional screening to site-specific due diligence.
-
-### 4.4 Engineering and energy
-- FR-ENG-001: Define calculation models with equations, units, assumptions, boundary conditions and applicability limits.
-- FR-ENG-002: Separate preliminary estimates from detailed engineering and bankable studies.
-- FR-ENG-003: Record DC/AC sizing, equipment, losses, electrical design, protection and grid assumptions as model inputs/outputs when supported.
-- FR-ENG-004: Expose uncertainty and sensitivity in energy-yield results.
-- FR-ENG-005: Do not claim model validation without reference cases and test evidence.
-
-### 4.5 Economics and finance
-- FR-FIN-001: Model CAPEX, OPEX, revenues, cash flow, financing, tax, FX, inflation and risk as versioned inputs.
-- FR-FIN-002: Support scenario and sensitivity analysis.
-- FR-FIN-003: Distinguish tariff/contract eligibility from generic market price assumptions.
-- FR-FIN-004: Display currency, price base date, nominal/real basis, tax treatment and assumptions.
-- FR-FIN-005: Never present modeled revenue, LCOE or returns as guaranteed outcomes.
-
-### 4.6 Delivery, operations and end-of-life
-- FR-LC-001: Support procurement, supplier evaluation, EPC, contracts and logistics records.
-- FR-LC-002: Support construction schedule, cost, quality, HSE and change tracking.
-- FR-LC-003: Support commissioning, inspection, acceptance and grid synchronization evidence.
-- FR-LC-004: Support asset register, maintenance, work orders, incidents, warranty and performance history.
-- FR-LC-005: Support degradation, repowering, life extension, decommissioning and recycling records.
-
-## 5. Cross-cutting quality requirements
-
-| ID | Quality attribute | Initial requirement / validation direction |
+| ID | Requirement | State |
 |---|---|---|
-| NFR-OFF-001 | Offline | Core local workflows remain usable without network; explicitly label features requiring connectivity. |
-| NFR-DATA-001 | Integrity | Transaction-safe persistence, schema validation, migration and corruption detection/recovery. |
-| NFR-DATA-002 | Portability | Documented export format; no opaque lock-in for core project data. |
-| NFR-SYNC-001 | Synchronization | No mandatory sync service; if sync is later introduced, conflict semantics and user control are explicit. |
-| NFR-SEC-001 | Security | Local data protection, least privilege, secure handling of secrets and threat model. |
-| NFR-PRIV-001 | Privacy | Data minimization; user can understand where project data is stored and transmitted. |
-| NFR-UX-001 | Usability | Responsive, accessible, dense-but-readable professional UI; Persian RTL and mixed-script support. |
-| NFR-TEST-001 | Testability | Automated unit, integration, numerical, migration and platform tests. |
-| NFR-PORT-001 | Platform | Static hosting for Web; supported Android packaging and lifecycle behavior. |
-| NFR-PERF-001 | Performance | Establish measurable targets after representative data volumes and target devices are identified. |
+| PR-001 | Model one principal company engagement and delegated mandate as the primary commercial context. | PROPOSED |
+| PR-002 | Support multiple projects, sites, parcels, plant configurations and lifecycle records under that mandate. | PROPOSED |
+| PR-003 | Support multiple organizations/people as contextual stakeholders and counterparties per project. | PROPOSED |
+| PR-004 | Integrate research/knowledge, engineering/consulting and operational lifecycle capabilities over shared domain semantics. | PROPOSED |
+| PR-005 | Cover opportunity through decommissioning, reuse and recycling. | PROPOSED |
+| PR-006 | Make knowledge maturity, competency and learning progress first-class mission outcomes. | PROPOSED |
+| PR-007 | Prioritize Iranian market, legal, regulatory, tariff, grid, land, finance and supply-chain context. | APPROVED MISSION PRIORITY |
+| PR-008 | Preserve ADR-SPARK-011 Android and Web platform baseline. | APPROVED BASELINE |
+| PR-009 | Provide offline-first single-user core without mandatory SPARK backend. | APPROVED BASELINE |
+| PR-010 | Use versioned shared JSON schemas, canonical fixtures and cross-platform conformance tests. | APPROVED BASELINE |
+| PR-011 | Preserve provenance, evidence grade, source dates, assumptions, uncertainty and model versions. | PROPOSED |
+| PR-012 | Support Persian-first knowledge and user-facing outputs with English technical identifiers. | PROPOSED |
+| PR-013 | Support explicit backup, restore, export, import and migration. | PROPOSED |
+| PR-014 | Support Day and Night themes and Jalali presentation without altering canonical date semantics. | PROPOSED |
 
-## 6. Platform architecture constraints and open decisions
+## 3. Functional requirements by bounded capability
 
-**Fixed constraints**
-1. Android + Static Web are the product targets.
-2. Offline-first is a product requirement.
-3. No mandatory backend for core use.
-4. Shared domain semantics and calculation conformance are preferred.
-5. The Web deliverable must be static-host compatible.
+### Knowledge and research
+- KN-001 taxonomy and domain maps with prerequisite links.
+- KN-002 research questions, learning objectives and competency levels.
+- KN-003 versioned source/document registry, license, checksum and update history.
+- KN-004 claim/evidence records with publisher, URL, publication/effective/access dates, jurisdiction, applicability, grade and limitations.
+- KN-005 contradiction, uncertainty and knowledge-gap registers.
+- KN-006 links from findings to requirements, models, decisions, workflows and reports.
 
-**Not yet selected**
-- Native Android language/framework and Web framework.
-- Shared code strategy (portable domain package, generated schemas, shared tests or other).
-- Local database and migration approach.
-- GIS rendering and spatial analysis engine.
-- Numerical computation strategy and worker/isolate boundaries.
-- PWA installation/cache strategy.
-- Optional synchronization, collaboration and remote knowledge update mechanisms.
-- Packaging, signing, release and update channels.
+### Mandate and stakeholders
+- MAN-001 principal company engagement, mandate scope, delegated authority and responsibilities.
+- MAN-002 multiple contextual stakeholder roles per project.
+- MAN-003 proposals, negotiations, contracts, obligations and relationship history.
+- MAN-004 distinguish company mandate from project-specific contracts and counterparties.
 
-These require comparative research and architecture decision records. Do not select based on familiarity alone.
+### Lifecycle operations
+- LC-001 projects, sites, parcels, configurations and project alternatives.
+- LC-002 stages, work packages, dependencies, milestones, tasks and responsible parties.
+- LC-003 risks, issues, decisions, assumptions, costs and commitments.
+- LC-004 permits, obligations, submissions and discharge evidence.
+- LC-005 procurement, suppliers, bids, EPC contracts, inspections and warranties.
+- LC-006 commissioning, handover, assets, production, maintenance, incidents and repowering.
+- LC-007 decommissioning, reuse, recycling, waste and site restoration obligations.
 
-## 7. Data and operational constraints
+### Engineering and finance
+- ENG-001 typed quantities, explicit units, reference conditions and model versions.
+- ENG-002 solar resource, site, plant design, losses, degradation and energy-yield assessment.
+- ENG-003 distinguish screening, preliminary design, detailed engineering and bankable studies.
+- FIN-001 project and equity cash flows, revenue routes, finance, tax, FX and inflation.
+- FIN-002 NPV/IRR/LCOE/DSCR and sensitivity with documented equations and boundaries.
+- FIN-003 no unverified Iranian legal/tariff input as production default.
 
-- Project data must remain distinguishable from shared reference knowledge.
-- Source records must preserve legal licensing and attribution obligations.
-- Large raster, imagery and engineering files should not be committed indiscriminately to Git.
-- Import must validate schema, size, format and provenance; failures must not silently corrupt existing data.
-- Backup and restore must be testable, not merely described.
-- Migration must preserve identifiers, provenance and audit history.
-- User-facing dates may be Jalali; persisted timestamps must use an unambiguous canonical representation.
+### Evidence, reports and governance
+- EV-001 trace each material claim and calculation to source, assumptions and version.
+- EV-002 preserve source snapshots/status used by a generated report.
+- GOV-001 record decisions, authorization, implementation, test, verification and acceptance independently.
+- GOV-002 export manifests with version, dependencies, hashes and supersession metadata.
 
-## 8. Discovery gaps
+## 4. Non-functional and platform constraints
 
-The following cannot be silently assumed:
-1. Primary user personas and role permissions.
-2. Project scale: utility, C&I, rooftop, distributed/aggregated and portfolio use.
-3. Single-user versus multi-user workflows.
-4. Required level of engineering fidelity and professional sign-off boundaries.
-5. Expected project counts, asset counts, raster sizes and offline data footprint.
-6. Required GIS functions: viewing, vector analysis, raster analysis, routing, suitability or field capture.
-7. Device/Android minimum version and supported browser matrix.
-8. Data import/export interoperability requirements.
-9. Whether local encryption and multi-profile access are mandatory.
-10. Update cadence and ownership for legal and technical knowledge.
-11. User's preferred first operational vertical slice.
+Android: Kotlin, Jetpack Compose, Room/SQLite. Web: TypeScript, React, Vite, IndexedDB, Service Worker, static hosting. Shared schemas/fixtures. Core single-user workflows work without backend. Security, encryption, recovery, storage quotas, GIS package size and performance require threat models and prototypes.
 
-## 9. Acceptance status
+## 5. Explicit exclusions
 
-This is a provisional requirements baseline created from the approved mission scope and confirmed platform direction. It is not yet owner-approved as a complete requirements specification. G1 cannot pass until stakeholder/use-case discovery, measurable acceptance criteria, traceability and owner review are complete.
+SPARK is not a multi-client CRM, lead-generation product, generic document store, isolated calculator suite, disconnected dashboards, static research library or website whose main goal is customer data capture. Such subordinate features may exist only when supporting the principal mandate and lifecycle workflows.
+
+## 6. Requirement state discipline
+
+CONFIRMED/APPROVED means the owner or authority has explicitly approved the item. PROPOSED requires review. IMPLEMENTED, TESTED and VERIFIED require separate artifacts and evidence. This revision does not assert that these requirements are fully implemented or accepted.
