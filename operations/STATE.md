@@ -225,3 +225,46 @@ Secondary legal-text aggregators reproduce Article 16 of the Knowledge-Based Pro
 
 ### Implementation status unchanged
 The new charter, research plan, requirements extension and domain model are research/design artifacts. They do not add CRM, site GIS, financial calculation, legal workflow, procurement, EPC or O&M application functionality. No Android app has been created yet. The next implementation sprint must deliver the first linked consultant workflow, not another disconnected documentation-only prototype.
+
+
+## SPARK continuation execution — consultant vertical slice — 2026-12-28
+
+### Repository recovery and baseline
+- Re-read canonical Issue #1, latest main commit `a8a74998d17cd0710ddf22c78c813214bd5d2133`, current Web application source, domain contract, IndexedDB repository, tests, CSS, package configuration and ADR-SPARK-011.
+- Confirmed the existing Web application was still a project-only register. It had no client/opportunity/site/scenario/checklist/report workflow.
+- Confirmed ADR-SPARK-011 is owner-approved as the provisional Android/Web platform baseline. No Android source tree is present in the recovered implementation baseline.
+
+### Implementation increment
+- Branch: `feat/consultant-vertical-slice`.
+- Pull request: https://github.com/moja106/spark-solar-lifecycle/pull/4
+- Added `web/src/consulting.ts`: typed contracts and validators for Client, Opportunity, Site, FinancialScenario, RegulatoryChecklist and ConsultingReport; workspace relationship validation.
+- Added `contracts/consulting-workspace.schema.json`: versioned shared JSON Schema for consulting workspace entities.
+- Added `web/src/consulting-database.ts`: IndexedDB v2 repository methods and stores for the six new consulting entity types.
+- Updated `web/src/database.ts` to open database version 2 and create all required stores while preserving the existing projects store.
+- Added `web/src/consulting.test.ts`: validation and cross-entity relationship tests.
+- Extended `web/src/App.tsx` with local client registration and client-linked opportunity registration/listing; added responsive styling in `web/src/style.css`.
+
+### Commits on feature branch
+- Domain contracts: `3097de47e8a256415c5ffdd5578453a804ea54db`.
+- IndexedDB consulting repositories: `f3231e8f7173003af1826e46058af1cf45180eee`.
+- Consulting domain tests: `4e40601b05f12249f841ee4c3033f7989d826e99`.
+- Shared JSON Schema: `07ffbcc69439a0f130f820266d352aa8eb55cf3a`.
+- IndexedDB v2 migration compatibility: `7425e358f9f7205c933d8f5cfbf7278364290eaa`.
+- Client/opportunity Web UI: `90b2dc09d853995380aeb4c9a1f7cb195644190a` and `a72fb5bd5ba8d9f11b8967197b1e4d0238192381`.
+- Handler source formatting correction: `972acf89b0cb1c1217c25cff7d5cf0209d2d6134`.
+
+### Verification and limitations
+- PR #4 is open; GitHub Actions run `52258665626` was observed in QUEUED state for the pull request. No test/build success is claimed until a completed run is observed.
+- Files have been read back from the feature branch. This confirms repository persistence, not runtime correctness.
+- The current increment does not yet implement site, financial scenario, regulatory checklist or consulting report UI; it establishes their domain contracts and persistence stores.
+- The financial scenario is a data contract only, not a validated financial calculator. No tariff or legal lead is wired into calculations.
+- Android application, Room implementation, cross-platform conformance, browser E2E/offline testing, backup/restore for the expanded workspace and production release remain incomplete.
+- PR #4 has not been merged; main remains unchanged by this increment.
+
+### Immediate continuation
+1. Observe and fix PR #4 CI result before merge.
+2. Add client editing/contact details and opportunity-to-project conversion.
+3. Implement site assessment, financial scenario, regulatory checklist and consulting report screens with linked records.
+4. Extend backup/restore to the full consulting workspace with schema validation and integrity checks.
+5. Add browser E2E tests for the linked consultant workflow and offline persistence.
+6. Start the native Android application and Room schema from the same contracts; add cross-platform conformance fixtures.
