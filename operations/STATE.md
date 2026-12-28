@@ -429,3 +429,30 @@ The new charter, research plan, requirements extension and domain model are rese
 - `npm run build`: SUCCESS — TypeScript/Vite production build completed.
 - Artifact `spark-web-dist` uploaded successfully (artifact ID `18048470503`).
 - This verifies the CRM implementation and test suite on the exact PR head before this operational note. The note itself is documentation-only; its resulting commit must also receive a CI result before that exact head is marked verified.
+
+
+## SPARK-EXEC-005 — Project-linked site register — 2026-12-28
+
+### Previous CRM verification
+- GitHub Actions run `52289191639` (run #62) completed SUCCESS on exact pre-site head `1c1e9cb69e76900574c16859f6405805d4431e8a`.
+- Dependency installation, 3 test files / 22 tests, TypeScript/Vite production build and artifact upload all passed.
+
+### Site workflow implementation
+- Added a project-linked site form supporting create and edit; multiple sites can be attached to one project.
+- Captures site title, province, city, address, land status, area in hectares, notes and optional geographic coordinates.
+- Latitude and longitude must be entered as a pair; when present, the record explicitly stores coordinate reference system `EPSG:4326` (WGS 84).
+- The form validates the referenced project, coordinate bounds, coordinate pairing and positive area.
+- Site list displays project association and declared coordinate basis.
+- No GIS renderer, parcel/title verification, grid-capacity confirmation, environmental permission or site-suitability conclusion is claimed.
+
+### Implementation commits
+- `deb83eef474e118fdf0ba67720f5648cecf5f984` — project-linked site register UI and persistence workflow.
+- `c25636e8c9829af624f8227b0e78c22ea3eb406c` — coordinate reference system in domain contract.
+- `625450c61955ddfceca23aee8326d740e6b611db` — coordinate reference system in shared schema.
+- `4d1b914d4f927da5330dedf403e27a5e65b238d0` — persist and display WGS84 coordinate basis.
+- `cdd741d5e0780611b4f460f498c8906e012f85d2` — tests for coordinate basis and multiple sites per project.
+
+### Verification status
+- Site workflow code and regression tests are IMPLEMENTED.
+- CI for the site increment has not yet been observed on its exact latest head; no TESTED/VERIFIED claim is made for this increment yet.
+- Browser IndexedDB integration tests, map/GIS capability, offline behavior and full consultant scenario remain open.
