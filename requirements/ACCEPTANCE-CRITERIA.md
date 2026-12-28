@@ -113,3 +113,21 @@ The following must all pass before a first public/production release:
 - Performance thresholds after baseline measurements.
 
 No product release is authorized by this draft. Release and owner acceptance remain explicit later gates.
+
+
+## 11. First project-register vertical slice — prototype criteria
+
+These criteria apply only to the initial project-register slice and do not imply acceptance of the full product.
+
+| ID | Criterion | Pass condition | Verification |
+|---|---|---|---|
+| AC-PROJ-001 | Project creation | A user can create a project with title, Iran jurisdiction, location note, optional MWp capacity, technology hypothesis and lifecycle stage. Invalid title/capacity is rejected. | Domain tests and browser workflow. |
+| AC-PROJ-002 | Local persistence | Created and edited project records remain available after reload and browser restart without network. | IndexedDB integration and browser offline test. |
+| AC-PROJ-003 | Search | Search filters records by title, location, technology and lifecycle label without changing stored data. | UI interaction test. |
+| AC-PROJ-004 | Backup export | Versioned JSON backup includes stable IDs, relationships, timestamps and schema version; SHA-256 is generated over canonical serialized payload. | Export fixture and checksum test. |
+| AC-PROJ-005 | Backup import | Import validates the complete backup and checksum before any write; invalid payload leaves existing data unchanged. | Positive/negative import tests. |
+| AC-PROJ-006 | Theme and locale | Persian RTL workflow is operable in exactly Day and Night themes with mixed Latin technical identifiers. | Browser visual and keyboard review. |
+| AC-PROJ-007 | Static hosting | Production build runs from static assets; no server API is required for the project-register workflow. | Static-host deployment and network inspection. |
+| AC-PROJ-008 | Offline app shell | After first successful load and service-worker activation, app shell and required assets reopen without network. | Browser offline cold-start test. |
+
+Current status: prototype source exists; automated browser-level, offline, static-host and end-to-end backup tests remain NOT RUN. The current domain test source has not yet passed a verified CI run.
