@@ -409,3 +409,14 @@ The new charter, research plan, requirements extension and domain model are rese
 - IndexedDB transaction behavior still requires browser integration tests for successful conversion, duplicate conversion, missing-client rollback, ID collision rollback and persistence after reload.
 - No claim is made for browser E2E, full workspace backup/restore, offline browser runtime, Android or owner acceptance.
 - Existing backup UI remains project-only and must not be described as a complete workspace backup.
+
+
+### CRM CI verification — run #60 — 2026-12-28
+- GitHub Actions run `52288986937` completed SUCCESS on exact CRM checkpoint commit `fbee0475897e0fe0db77230b1af7b724902efba1`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 22 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist`: uploaded successfully (artifact ID `18047101861`).
+- This verifies CRM domain validation, transition semantics, conversion metadata, project provenance and the Web application build on this exact checkpoint.
+- IndexedDB transaction behavior is still not integration-tested in a browser; browser E2E/offline and complete workflow acceptance remain open.
+- This result applies to commit `fbee0475897e0fe0db77230b1af7b724902efba1`. The current operational record update that follows requires CI on its own resulting head.
