@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-28  
 **Mission:** `SPARK-FOUNDATION-001`  
-**State:** REPOSITORY FOUNDATION VERIFIED; INITIAL RESEARCH SCREEN RECORDED; DISCOVERY AND FULL CORPUS REMAIN IN PROGRESS
+**State:** FOUNDATION VERIFIED; INITIAL DISCOVERY BASELINE RECORDED; TECHNOLOGY/OFFLINE/GIS SCREENING ADDED; COMPREHENSIVE RESEARCH AND IMPLEMENTATION INCOMPLETE
 
 ## Canonical records
 
@@ -10,34 +10,71 @@
 - Mission issue: https://github.com/moja106/spark-solar-lifecycle/issues/1
 - Mission charter: `missions/SPARK-FOUNDATION-001/00-MISSION-CHARTER.md`
 - Research master: `missions/SPARK-FOUNDATION-001/01-RESEARCH-MASTER.md`
-- Iran legal research: `missions/SPARK-FOUNDATION-001/02-IRAN-LEGAL-RESEARCH.md`
+- Iran legal research plan: `missions/SPARK-FOUNDATION-001/02-IRAN-LEGAL-RESEARCH.md`
+- Requirements baseline: `requirements/REQUIREMENTS-BASELINE.md`
+- Lifecycle use-case map: `discovery/LIFECYCLE-USE-CASE-MAP.md`
 - Initial findings: `research/INITIAL-FINDINGS-AND-GAPS.md`
+- Technology/offline/GIS screening: `research/TECHNOLOGY-OFFLINE-GIS-RESEARCH.md`
 - Evidence register: `research/EVIDENCE-REGISTER.md`
 - Architecture decisions: `architecture/DECISION-REGISTER.md`
 
 ## Verified repository facts
 
-- Repository is public, default branch `main`.
-- Canonical mission Issue #1 is open.
-- Bootstrap files and initial research artifacts were fetched back from GitHub after commit; the recursive Git tree was complete (not truncated).
-- Latest research report commit: `f7391e4d576d8f4cf93bde426224c9fa8e3f2c74`.
-- Evidence register update commit: `1bc37543ef15242e4706c605295227e37e134ed7`.
-- No application implementation, engineering model, legal corpus, GIS engine, Android build or production deployment is claimed.
+- Repository is public; default branch is `main`.
+- Canonical mission Issue #1 is open; no parallel mission issue was created.
+- Existing foundation, initial research, requirements baseline, use-case map and owner-confirmed platform constraints were fetched from GitHub.
+- Latest commits produced during this execution:
+  - Technology/offline/GIS research report: `33a9ab9f2e5987b18745de01e2a9d7ab0cb9c8fa`.
+  - Evidence register extended with SPK-EV-007 through SPK-EV-012: `ffd2edf81bb907f684ea68046e62396b0da9b406`.
+- Earlier verified discovery commits:
+  - Requirements baseline: `5358c723dc3d0f9363279cf6e9d97c0615dc0511`.
+  - Lifecycle use-case map: `59a47eee4fe816f5f10224adf92773d3d78bd6b4`.
+  - Platform constraints and deferred ADRs: `6cf2b24b3be7c77185ca01f9a529c0a6488d4d5a`.
+- No application implementation, engineering model, legal corpus, GIS engine, Android build, Web deployment or end-to-end product test is claimed.
+
+## Confirmed product constraints
+
+- Android is the primary product.
+- Static Web is the complementary product.
+- Both require useful offline operation.
+- Core single-user workflows must not require a SPARK-operated backend.
+- Static Web must be deployable as static assets.
+- Android must be a genuine Android application; WebView-only wrapping is not presumed acceptable.
+- Technology selection remains deferred pending comparative research and representative prototypes.
 
 ## Research progress
 
-- Initial source screening completed for a 2026 national GIS siting study, World Bank/Global Solar Atlas metadata, IRENA Global Atlas, one SATBA procedure, IEA Article 61 policy summary and an association presentation citing grid code IETR-1901.
-- Six claim-level evidence records entered with explicit grades and limitations.
-- Initial findings and priority gaps recorded in `research/INITIAL-FINDINGS-AND-GAPS.md`.
-- The GIS study's 14.5% PV / 7.5% CSP medium-high suitability figures are research-model results, not land availability, permitting or grid capacity.
+- Initial Iran solar GIS/resource/regulatory source screen remains recorded in `research/INITIAL-FINDINGS-AND-GAPS.md`.
+- Six initial evidence records remain, with six additional platform/offline/GIS/tariff discovery records (SPK-EV-007–012).
+- Android official offline-first guidance supports local data as the source for core reads; Room is a candidate for Android persistence.
+- Browser PWA guidance supports IndexedDB and service-worker asset caching but warns that browser storage is quota/eviction-sensitive.
+- MapLibre GL JS and MapLibre Native are distinct rendering implementations; offline behavior cannot be presumed identical. OpenLayers and GeoPackage JS are additional candidates.
+- A media report about 1405 guaranteed-purchase rates is recorded as grade C discovery evidence only; no tariff value is accepted for calculations.
+- IETR-1901 remains a secondary-source lead; canonical issuing-authority document is still missing.
 - No current tariff or 1405 regulatory claim has been accepted without its original official instrument.
+
+## Discovery and architecture state
+
+- Candidate actors and 14 lifecycle stages are mapped, but not validated through stakeholder interviews.
+- Candidate end-to-end scenarios include project screening, site due diligence, feasibility, legal obligations, construction/commissioning, O&M and offline recovery.
+- Requirements baseline is provisional; measurable acceptance thresholds and owner acceptance remain pending.
+- ADR-SPARK-004/005 record owner-confirmed platform/offline constraints. ADR-SPARK-007–010 remain deferred.
+- Modular monolith remains a candidate, not an approved architecture decision.
 
 ## Governance baseline
 
 GAOE source repository: https://github.com/moja106/governed-ai-operating-environment  
-GAOE main baseline observed: `c14dbe4c6b8aee92c8bba1dfe103b7a0a1864c1f`.  
-GAOE Issue #1 remains open; PR #2 and PR #3 were open and unmerged at retrieval. Their branch-only additions are not treated as main-branch baseline. GAOE main architecture defines human-controlled consequential actions, least privilege, repository-centric records, evidence/audit, anti-scope-drift and distinct implementation/test/verification/acceptance states.
+GAOE main baseline observed in prior repository state: `c14dbe4c6b8aee92c8bba1dfe103b7a0a1864c1f`. This execution re-read GAOE README and architecture documents for offline/security/implementation guidance, but did not revalidate the current GAOE main SHA or PR states. GAOE governance continues to require least privilege, human control of consequential actions, repository-centric evidence, anti-scope-drift and distinct implementation/test/verification/acceptance states.
 
-## Immediate next action
+## Immediate next work
 
-Continue discovery and primary-source research: obtain authoritative legal instruments and current grid code; establish stakeholder/use-case and lifecycle process maps; inventory solar, GIS, weather, grid and market datasets with licensing and vintage; then derive requirements and acceptance criteria. Do not select the final technology stack or claim legal currency without evidence.
+1. Complete comparative Android/Web stack research and record explicit scoring, maturity and license findings.
+2. Build small, disposable technical prototypes for shared data contracts, Room/IndexedDB migration/export and representative offline GIS data.
+3. Obtain authoritative Iranian legal instruments, 1405 tariff circular and canonical IETR-1901 grid code.
+4. Inventory solar, climate, GIS, land, grid and market datasets with licensing, vintage, resolution and validation metadata.
+5. Turn provisional requirements into measurable acceptance criteria and identify the first end-to-end vertical slice.
+6. Only after the evidence gates, approve architecture and begin product implementation.
+
+## Explicit non-claims
+
+No legal opinion, current tariff database, bankable yield estimate, site approval, GIS engine, engineering calculator, Android APK, static Web release, production deployment, backup/restore test or owner acceptance is claimed.
