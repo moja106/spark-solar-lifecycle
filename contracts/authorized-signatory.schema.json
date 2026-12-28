@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/authorized-signatory.schema.json",
+ "title":"SPARK Authorized Signatory","type":"object","additionalProperties":false,
+ "required":["id","name","position","signatureMode","requiredCoSignatories","authorityScope","validFrom","evidenceIds","verificationStatus","notes"],
+ "properties":{
+  "id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"position":{"type":"string","minLength":1},
+  "signatureMode":{"enum":["SOLE","JOINT","OTHER"]},"requiredCoSignatories":{"type":"array","items":{"type":"string"}},
+  "authorityScope":{"type":"string","minLength":1},"amountLimitIRR":{"type":"number","minimum":0},
+  "validFrom":{"type":"string","format":"date-time"},"validTo":{"type":"string","format":"date-time"},
+  "evidenceIds":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+  "verificationStatus":{"enum":["UNVERIFIED","REVIEWED","VERIFIED","EXPIRED","REVOKED"]},
+  "reviewer":{"type":"string"},"reviewedAt":{"type":"string","format":"date-time"},"notes":{"type":"string"}
+ },
+ "allOf":[{"if":{"properties":{"verificationStatus":{"const":"VERIFIED"}}},"then":{"required":["reviewer","reviewedAt"],"properties":{"evidenceIds":{"minItems":1}}}}]
+}

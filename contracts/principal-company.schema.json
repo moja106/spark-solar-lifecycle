@@ -1,7 +1,86 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/principal-company.schema.json",
-  "title":"SPARK Principal Company","type":"object","additionalProperties":false,
-  "required":["id","legalName","jurisdiction","address","notes","createdAt","updatedAt"],
-  "properties":{"id":{"type":"string","minLength":1},"legalName":{"type":"string","minLength":1},"jurisdiction":{"const":"IR"},"registrationNumber":{"type":"string"},"nationalId":{"type":"string"},"address":{"type":"string"},"primaryContactName":{"type":"string"},"primaryContactRole":{"type":"string"},"phone":{"type":"string"},"email":{"type":"string","format":"email"},"notes":{"type":"string"},"createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"}}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/principal-company.schema.json",
+  "title": "SPARK Principal Company",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "legalName",
+    "jurisdiction",
+    "address",
+    "notes",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legalName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "const": "IR"
+    },
+    "registrationNumber": {
+      "type": "string"
+    },
+    "nationalId": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "primaryContactName": {
+      "type": "string"
+    },
+    "primaryContactRole": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "legalForm": {
+      "enum": [
+        "UNCONFIRMED",
+        "PUBLIC_JOINT_STOCK",
+        "PRIVATE_JOINT_STOCK",
+        "LIMITED_LIABILITY",
+        "GENERAL_PARTNERSHIP",
+        "LIMITED_PARTNERSHIP",
+        "COOPERATIVE",
+        "OTHER"
+      ]
+    },
+    "corporateAuthorityEvidence": {
+      "type": "array",
+      "items": {
+        "$ref": "corporate-authority-evidence.schema.json"
+      }
+    },
+    "authorizedSignatories": {
+      "type": "array",
+      "items": {
+        "$ref": "authorized-signatory.schema.json"
+      }
+    }
+  }
 }

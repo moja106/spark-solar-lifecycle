@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { allProjects } from "./database";
 import { allMandates, allPrincipalCompanies, putMandate, putPrincipalCompany, transitionMandateStatus } from "./consulting-database";
 import { mandateServices } from "./consulting";
-import type { Mandate, MandateInstrumentType, MandateService, PrincipalCompany } from "./consulting";
+import type { Mandate, MandateInstrumentType, MandateService, PrincipalCompany, IranianCompanyLegalForm, CorporateAuthorityEvidenceKind } from "./consulting";
 import type { Project as SolarProject } from "./domain";
 
 const serviceLabels:Record<MandateService,string>={
@@ -11,6 +11,8 @@ const serviceLabels:Record<MandateService,string>={
 };
 const statusLabels:Record<Mandate["status"],string>={DRAFT:"پیش‌نویس",UNDER_REVIEW:"در حال بررسی",APPROVED:"تصویب‌شده",EXECUTED:"امضاشده/منعقد",ACTIVE:"فعال",SUSPENDED:"معلق",COMPLETED:"تکمیل‌شده",TERMINATED:"خاتمه‌یافته",EXPIRED:"منقضی"};
 const instrumentLabels:Record<MandateInstrumentType,string>={CONSULTING_SERVICES:"خدمات مشاوره",PROJECT_MANAGEMENT:"مدیریت پروژه",DEVELOPMENT_SERVICES:"خدمات توسعه پروژه",AGENCY_POWER_OF_ATTORNEY:"وکالت‌نامه/اختیار نمایندگی",OTHER:"سایر"};
+const legalFormLabels:Record<IranianCompanyLegalForm,string>={UNCONFIRMED:"نامشخص / تأییدنشده",PUBLIC_JOINT_STOCK:"سهامی عام",PRIVATE_JOINT_STOCK:"سهامی خاص",LIMITED_LIABILITY:"با مسئولیت محدود",GENERAL_PARTNERSHIP:"تضامنی",LIMITED_PARTNERSHIP:"مختلط غیرسهامی",COOPERATIVE:"تعاونی",OTHER:"سایر"};
+const evidenceKindLabels:Record<CorporateAuthorityEvidenceKind,string>={ARTICLES_OF_ASSOCIATION:"اساسنامه",ARTICLES_AMENDMENT:"اصلاحیه اساسنامه",OFFICIAL_GAZETTE_NOTICE:"آگهی روزنامه رسمی",COMPANY_REGISTRATION_EXTRACT:"شناسه/گواهی ثبت شرکت",BOARD_RESOLUTION:"صورتجلسه هیئت‌مدیره",SHAREHOLDERS_RESOLUTION:"صورتجلسه مجمع",MANAGING_DIRECTOR_APPOINTMENT:"حکم مدیرعامل",SIGNATORY_AUTHORITY_NOTICE:"آگهی صاحبان امضا",POWER_OF_ATTORNEY:"وکالت‌نامه",OTHER:"سایر"};
 const reserved=["تصمیم نهایی سرمایه‌گذاری و Go/No-Go","خرید، اجاره یا تعهد حقوقی زمین","امضای قرارداد اتصال شبکه یا PPA","تأمین مالی، بدهی و تضمین‌ها","تعهد CAPEX و تغییر بودجه","انتخاب و امضای قرارداد EPC","پذیرش نهایی راه‌اندازی و تحویل","تصویب بازتوانی یا برچیدن"];
 
 export function MandateWorkspace(){
@@ -19,7 +21,7 @@ export function MandateWorkspace(){
  const [mandates,setMandates]=useState<Mandate[]>([]);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("برای آغاز، شرکت اصلی و سپس مأموریت تفویض‌شده را ثبت کنید.");
- const [companyForm,setCompanyForm]=useState({legalName:"",registrationNumber:"",nationalId:"",address:"",primaryContactName:"",primaryContactRole:"",phone:"",email:"",notes:""});
+ const [companyForm,setCompanyForm]=useState({legalName:"",legalForm:"UNCONFIRMED" as IranianCompanyLegalForm,registrationNumber:"",nationalId:"",address:"",primaryContactName:"",primaryContactRole:"",phone:"",email:"",signatoryName:"",signatoryPosition:"",signatoryScope:"",signatoryMode:"SOLE" as "SOLE"|"JOINT"|"OTHER",signatoryEvidenceKind:"OFFICIAL_GAZETTE_NOTICE" as CorporateAuthorityEvidenceKind,signatoryEvidenceReference:"",signatoryValidFrom:new Date().toISOString().slice(0,10),signatoryValidTo:"",notes:""});
  const [title,setTitle]=useState("");
  const [instrumentType,setInstrumentType]=useState<MandateInstrumentType>("CONSULTING_SERVICES");
  const [instrumentReference,setInstrumentReference]=useState("");
@@ -39,14 +41,19 @@ export function MandateWorkspace(){
   setCompany(primary);
   setMandates(ms.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));
   setProjects(ps);
-  if(primary)setCompanyForm({legalName:primary.legalName,registrationNumber:primary.registrationNumber??"",nationalId:primary.nationalId??"",address:primary.address,primaryContactName:primary.primaryContactName??"",primaryContactRole:primary.primaryContactRole??"",phone:primary.phone??"",email:primary.email??"",notes:primary.notes});
+  if(primary){const signer=primary.authorizedSignatories?.[0];const evidence=primary.corporateAuthorityEvidence?.find(e=>signer?.evidenceIds.includes(e.id));setCompanyForm({legalName:primary.legalName,legalForm:primary.legalForm??"UNCONFIRMED",registrationNumber:primary.registrationNumber??"",nationalId:primary.nationalId??"",address:primary.address,primaryContactName:primary.primaryContactName??"",primaryContactRole:primary.primaryContactRole??"",phone:primary.phone??"",email:primary.email??"",signatoryName:signer?.name??"",signatoryPosition:signer?.position??"",signatoryScope:signer?.authorityScope??"",signatoryMode:signer?.signatureMode??"SOLE",signatoryEvidenceKind:evidence?.kind??"OFFICIAL_GAZETTE_NOTICE",signatoryEvidenceReference:evidence?.reference??"",signatoryValidFrom:signer?.validFrom?.slice(0,10)??new Date().toISOString().slice(0,10),signatoryValidTo:signer?.validTo?.slice(0,10)??"",notes:primary.notes});}
  }
  useEffect(()=>{const onRestored=()=>{void refresh().catch(e=>setMessage("بارگذاری مأموریت ناموفق بود: "+String(e)));};void onRestored();window.addEventListener("spark-workspace-restored",onRestored);return()=>window.removeEventListener("spark-workspace-restored",onRestored);},[]);
 
  async function saveCompany(e:FormEvent){
   e.preventDefault();if(!companyForm.legalName.trim())return;
   const now=new Date().toISOString();
-  const value:PrincipalCompany={id:company?.id??crypto.randomUUID(),legalName:companyForm.legalName.trim(),jurisdiction:"IR",registrationNumber:companyForm.registrationNumber.trim()||undefined,nationalId:companyForm.nationalId.trim()||undefined,address:companyForm.address.trim(),primaryContactName:companyForm.primaryContactName.trim()||undefined,primaryContactRole:companyForm.primaryContactRole.trim()||undefined,phone:companyForm.phone.trim()||undefined,email:companyForm.email.trim()||undefined,notes:companyForm.notes.trim(),createdAt:company?.createdAt??now,updatedAt:now};
+  const evidence=[...(company?.corporateAuthorityEvidence??[])];
+  let evidenceId:string|undefined;
+  if(companyForm.signatoryEvidenceReference.trim()){const existing=evidence.find(x=>x.reference===companyForm.signatoryEvidenceReference.trim());if(existing)evidenceId=existing.id;else{evidenceId=crypto.randomUUID();evidence.push({id:evidenceId,kind:companyForm.signatoryEvidenceKind,reference:companyForm.signatoryEvidenceReference.trim(),issuer:"UNCONFIRMED",verificationStatus:"UNVERIFIED",notes:"User-entered evidence reference; not verified against the authoritative source."});}}
+  let signatories=[...(company?.authorizedSignatories??[])];
+  if(companyForm.signatoryName.trim()){const existing=signatories[0];const signer={id:existing&&existing.verificationStatus!=="VERIFIED"?existing.id:crypto.randomUUID(),name:companyForm.signatoryName.trim(),position:companyForm.signatoryPosition.trim()||"UNCONFIRMED",signatureMode:companyForm.signatoryMode,requiredCoSignatories:[],authorityScope:companyForm.signatoryScope.trim()||"UNCONFIRMED",validFrom:new Date(companyForm.signatoryValidFrom+"T00:00:00.000Z").toISOString(),validTo:companyForm.signatoryValidTo?new Date(companyForm.signatoryValidTo+"T23:59:59.999Z").toISOString():undefined,evidenceIds:evidenceId?[evidenceId]:[],verificationStatus:"UNVERIFIED" as const,notes:"User-entered candidate; not verified."};signatories=[signer,...signatories.filter(x=>!existing||existing.verificationStatus==="VERIFIED"||x.id!==existing.id)];}
+  const value:PrincipalCompany={id:company?.id??crypto.randomUUID(),legalName:companyForm.legalName.trim(),jurisdiction:"IR",legalForm:companyForm.legalForm,registrationNumber:companyForm.registrationNumber.trim()||undefined,nationalId:companyForm.nationalId.trim()||undefined,address:companyForm.address.trim(),primaryContactName:companyForm.primaryContactName.trim()||undefined,primaryContactRole:companyForm.primaryContactRole.trim()||undefined,phone:companyForm.phone.trim()||undefined,email:companyForm.email.trim()||undefined,corporateAuthorityEvidence:evidence,authorizedSignatories:signatories,notes:companyForm.notes.trim(),createdAt:company?.createdAt??now,updatedAt:now};
   setBusy(true);try{await putPrincipalCompany(value);await refresh();setMessage("پرونده شرکت اصلی در پایگاه محلی ذخیره شد.");}catch(err){setMessage("ذخیره شرکت اصلی ناموفق بود: "+String(err));}finally{setBusy(false);}
  }
  function toggleProject(id:string){setSelectedProjects(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
@@ -67,7 +74,7 @@ export function MandateWorkspace(){
     <h3>پرونده شرکت اصلی</h3>
     <label>نام حقوقی شرکت *<input required value={companyForm.legalName} onChange={e=>setCompanyForm({...companyForm,legalName:e.target.value})}/></label>
     <div className="form-grid">
-     <label>شماره ثبت<input value={companyForm.registrationNumber} onChange={e=>setCompanyForm({...companyForm,registrationNumber:e.target.value})}/></label>
+     <label>نوع شخصیت حقوقی<select value={companyForm.legalForm} onChange={e=>setCompanyForm({...companyForm,legalForm:e.target.value as IranianCompanyLegalForm})}>{Object.entries(legalFormLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>شماره ثبت<input value={companyForm.registrationNumber} onChange={e=>setCompanyForm({...companyForm,registrationNumber:e.target.value})}/></label>
      <label>شناسه ملی<input value={companyForm.nationalId} onChange={e=>setCompanyForm({...companyForm,nationalId:e.target.value})}/></label>
     </div>
     <label>نشانی ثبت‌شده<input value={companyForm.address} onChange={e=>setCompanyForm({...companyForm,address:e.target.value})}/></label>
@@ -77,8 +84,14 @@ export function MandateWorkspace(){
      <label>تلفن<input value={companyForm.phone} onChange={e=>setCompanyForm({...companyForm,phone:e.target.value})}/></label>
      <label>ایمیل<input type="email" value={companyForm.email} onChange={e=>setCompanyForm({...companyForm,email:e.target.value})}/></label>
     </div>
+    <div className="authority-subpanel"><h4>صاحب امضا / نماینده قانونی — اطلاعات اولیه</h4>
+    <div className="form-grid"><label>نام شخص<input value={companyForm.signatoryName} onChange={e=>setCompanyForm({...companyForm,signatoryName:e.target.value})}/></label><label>سمت سازمانی<input value={companyForm.signatoryPosition} onChange={e=>setCompanyForm({...companyForm,signatoryPosition:e.target.value})}/></label>
+    <label>نوع امضا<select value={companyForm.signatoryMode} onChange={e=>setCompanyForm({...companyForm,signatoryMode:e.target.value as "SOLE"|"JOINT"|"OTHER"})}><option value="SOLE">منفرد</option><option value="JOINT">مشترک</option><option value="OTHER">سایر / نامشخص</option></select></label><label>محدوده اختیار اظهارشده<input value={companyForm.signatoryScope} onChange={e=>setCompanyForm({...companyForm,signatoryScope:e.target.value})}/></label>
+    <label>نوع مدرک اختیار<select value={companyForm.signatoryEvidenceKind} onChange={e=>setCompanyForm({...companyForm,signatoryEvidenceKind:e.target.value as CorporateAuthorityEvidenceKind})}>{Object.entries(evidenceKindLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>شماره/شناسه مدرک<input value={companyForm.signatoryEvidenceReference} onChange={e=>setCompanyForm({...companyForm,signatoryEvidenceReference:e.target.value})}/></label>
+    <label>شروع اعتبار اظهارشده<input type="date" value={companyForm.signatoryValidFrom} onChange={e=>setCompanyForm({...companyForm,signatoryValidFrom:e.target.value})}/></label><label>پایان اعتبار اظهارشده<input type="date" value={companyForm.signatoryValidTo} onChange={e=>setCompanyForm({...companyForm,signatoryValidTo:e.target.value})}/></label></div>
+    <p className="note">این اطلاعات و ارجاع مدرک با وضعیت UNVERIFIED ذخیره می‌شوند. تا بررسی متن اساسنامه، آگهی‌های رسمی، صورتجلسات و شرایط امضای مشترک، صاحب امضا محسوب نمی‌شوند.</p></div>
     <label>یادداشت و مستندات بررسی‌شده<textarea rows={2} value={companyForm.notes} onChange={e=>setCompanyForm({...companyForm,notes:e.target.value})}/></label>
-    <div className="note">نوع شخصیت حقوقی و مدارک صاحب امضای مجاز در این نسخه ثبت و راستی‌آزمایی نمی‌شود. رابط اجرایی شرکت، به‌خودی‌خود نماینده قانونی یا صاحب امضا محسوب نمی‌شود.</div><div className="actions"><button className="primary" disabled={busy}>{company?"به‌روزرسانی شرکت اصلی":"ثبت شرکت اصلی"}</button></div>
+    <div className="note">اطلاعات صاحب امضا و ارجاع مدارک در این نسخه فقط ثبت می‌شود و به‌صورت خودکار راستی‌آزمایی نمی‌شود. رابط اجرایی شرکت، به‌خودی‌خود نماینده قانونی یا صاحب امضا محسوب نمی‌شود.</div><div className="actions"><button className="primary" disabled={busy}>{company?"به‌روزرسانی شرکت اصلی":"ثبت شرکت اصلی"}</button></div>
     {company&&<p className="note">شرکت اصلی فعال: {company.legalName}. اشخاص و سازمان‌های دیگر در نقش طرف پروژه ثبت می‌شوند، نه مشتریان مستقل.</p>}
    </form>
    <form onSubmit={saveMandate}>

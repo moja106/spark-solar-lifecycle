@@ -20,7 +20,7 @@ SPARK is being developed as an offline-first professional workspace for a princi
 The production output is generated in `dist/` and is intended for static hosting.
 
 ## Current implemented slice
-- Local principal-company profile (single active principal-company context).
+- Local principal-company profile (single active principal-company context), legal-form field and unverified corporate signatory/evidence records.
 - Draft mandate registration with lifecycle service scope, project links, deliverables, exclusions and reserved principal decisions.
 - Mandate status transition from DRAFT to UNDER_REVIEW.
 - External legal authority defaults to none; no signature, financial commitment, receipt-of-funds or public-representation authority is inferred.
@@ -30,7 +30,7 @@ The production output is generated in `dist/` and is intended for static hosting
 - Persian RTL interface and Day/Night themes.
 
 ## Boundaries and known gaps
-- Company legal-form and signatory verification is not implemented; a primary contact is not a verified legal signatory.
+- Company legal-form capture and unverified signatory/evidence registration are implemented; independent verification against current corporate records, joint-signature rules and revocation monitoring are not implemented. A primary contact is not a verified legal signatory.
 - Mandate approval, execution evidence capture, revision immutability, authority-grant administration and full audit/variation workflows are not yet complete.
 - The current client/counterparty records remain a transitional model; they are not the principal-company mandate.
 - No production GIS engine, legal/regulatory database, validated PV energy-yield model, bankability-grade financial model, synchronization, authentication or native Android application is delivered in this slice.
