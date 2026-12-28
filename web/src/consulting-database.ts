@@ -19,7 +19,8 @@ function open(): Promise<IDBDatabase> {
         store.createIndex("updatedAt", "updatedAt", { unique: false });
         if (name === "opportunities") store.createIndex("clientId", "clientId", { unique: false });
         if (["sites", "scenarios", "checklists", "reports"].includes(name)) store.createIndex("projectId", "projectId", { unique: false });
-        if (name === "reports") store.createIndex("clientId", "clientId", { unique: false });\n        if (name === "mandates") store.createIndex("principalCompanyId", "principalCompanyId", { unique: false });
+        if (name === "reports") store.createIndex("clientId", "clientId", { unique: false });
+        if (name === "mandates") store.createIndex("principalCompanyId", "principalCompanyId", { unique: false });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -68,7 +69,8 @@ export const allOpportunities = () => all<Opportunity>("opportunities");
 export const allSites = () => all<Site>("sites");
 export const allScenarios = () => all<FinancialScenario>("scenarios");
 export const allChecklists = () => all<RegulatoryChecklist>("checklists");
-export const allReports = () => all<ConsultingReport>("reports");\n
+export const allReports = () => all<ConsultingReport>("reports");
+
 export const allPrincipalCompanies = () => all<PrincipalCompany>("principalCompanies");
 export const allMandates = () => all<Mandate>("mandates");
 
