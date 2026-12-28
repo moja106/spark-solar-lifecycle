@@ -3,8 +3,9 @@
 **Mission:** SPARK-IRAN-ECOSYSTEM-001  
 **Date:** 2026-12-28  
 **Work package:** R07-PRINCIPAL-MANDATE-001  
-**PR:** https://github.com/moja106/spark-solar-lifecycle/pull/7  
-**State:** IMPLEMENTED — PARTIAL; EXACT-HEAD REVALIDATION PENDING
+**PR:** https://github.com/moja106/spark-solar-lifecycle/pull/7 (DRAFT; cumulative integration candidate)
+**Latest verified head:** 7c6c81f4d02c26aac3234fb03221b719e7e02611  
+**State:** IMPLEMENTED — PARTIAL; WEB CI VERIFIED AT CHECKPOINT; BROWSER PERSISTENCE AND PRODUCT ACCEPTANCE PENDING
 
 ## 1. Research and model
 - Initial Iranian contract/agency screen: recorded in SPK-RES-R07-MANDATE-001.
@@ -26,9 +27,10 @@
 - IndexedDB v3 additive migration and complete workspace backup v2 implementation.
 
 ## 3. Verification
-- Previous PR #6 exact-head Web CI and Pages build passed on its own checkpoint.
-- This cumulative PR includes additional corporate-authority code and must pass fresh CI on its exact current head.
-- Domain tests and TypeScript/Vite build are the required automated checks.
+- PR #6 exact-head Web CI and Pages build passed, then PR #6 was closed without merge as superseded; its commits and evidence are included in PR #7.
+- Cumulative PR #7 exact-head `7c6c81f4d02c26aac3234fb03221b719e7e02611` passed [Web CI run 52327428858](https://github.com/moja106/spark-solar-lifecycle/actions/runs/52327428858) and [Pages build run 52327428830](https://github.com/moja106/spark-solar-lifecycle/actions/runs/52327428830).
+- 43/43 unit tests passed across 3 files; TypeScript project build, Vite production build and artifact upload succeeded.
+- This verifies domain/unit-test and build behavior only; browser IndexedDB migration/restore round-trip remains unverified.
 - Browser IndexedDB v2→v3 migration, full backup/restore round-trip, and multi-tab behavior remain unverified.
 - No Android conformance or operational solar lifecycle acceptance has been performed.
 
