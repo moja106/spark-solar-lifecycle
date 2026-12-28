@@ -66,7 +66,7 @@ export function validAuthorizedSignatory(v:unknown):v is AuthorizedSignatory {
  return nonempty(x.id)&&nonempty(x.name)&&nonempty(x.position)&&["SOLE","JOINT","OTHER"].includes(String(x.signatureMode))&&Array.isArray(x.requiredCoSignatories)&&x.requiredCoSignatories.every(nonempty)&&nonempty(x.authorityScope)&&dateOk(x.validFrom)&&
  (x.validTo===undefined||(dateOk(x.validTo)&&Date.parse(String(x.validTo))>=Date.parse(String(x.validFrom))))&&Array.isArray(x.evidenceIds)&&x.evidenceIds.every(nonempty)&&verificationStatuses.includes(x.verificationStatus as AuthorityVerificationStatus)&&typeof x.notes==="string"&&
  (x.amountLimitIRR===undefined||(typeof x.amountLimitIRR==="number"&&Number.isFinite(x.amountLimitIRR)&&x.amountLimitIRR>=0))&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&
- (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)&&x.evidenceIds.length>0))&&(x.signatureMode!=="JOINT"||x.requiredCoSignatories.length>0);
+ (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)&&x.evidenceIds.length>0))&&(x.signatureMode!=="JOINT"||(x.requiredCoSignatories.length>0&&!x.requiredCoSignatories.includes(String(x.name))));
 }
 export function validPrincipalCompany(v:unknown):v is PrincipalCompany {
  if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
@@ -83,7 +83,7 @@ export function hasVerifiedSignatory(company:PrincipalCompany,at=new Date().toIS
  const now=Date.parse(at);
  if(!company.legalForm||company.legalForm==="UNCONFIRMED")return false;
  const current=(s:AuthorizedSignatory)=>s.verificationStatus==="VERIFIED"&&Date.parse(s.validFrom)<=now&&(s.validTo===undefined||Date.parse(s.validTo)>=now)&&s.evidenceIds.length>0&&s.evidenceIds.every(id=>(company.corporateAuthorityEvidence??[]).some(e=>e.id===id&&e.verificationStatus==="VERIFIED"&&(e.effectiveFrom===undefined||Date.parse(e.effectiveFrom)<=now)&&(e.effectiveTo===undefined||Date.parse(e.effectiveTo)>=now)));
- return (company.authorizedSignatories??[]).some(s=>current(s)&&(s.signatureMode!=="JOINT"||s.requiredCoSignatories.every(name=>(company.authorizedSignatories??[]).some(other=>other.name===name&&current(other)))));
+ return (company.authorizedSignatories??[]).some(s=>current(s)&&(s.signatureMode!=="JOINT"||s.requiredCoSignatories.every(name=>(company.authorizedSignatories??[]).some(other=>other.id!==s.id&&other.name===name&&current(other)))));
 }
 
 const mandateStatuses:MandateStatus[]=["DRAFT","UNDER_REVIEW","APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"];

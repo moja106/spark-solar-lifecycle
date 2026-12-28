@@ -1,5 +1,5 @@
 import{describe,expect,it}from"vitest";
-import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario,type PrincipalCompany,type Mandate,validPrincipalCompany,validMandate,canTransitionMandateStatus,validateMandateRelations,hasVerifiedSignatory}from"./consulting";
+import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario,type PrincipalCompany,type Mandate,validPrincipalCompany,validMandate,canTransitionMandateStatus,validateMandateRelations,hasVerifiedSignatory,validAuthorizedSignatory}from"./consulting";
 const now="2026-12-28T00:00:00.000Z";
 const client:Client={id:"c1",kind:"INVESTOR",name:"Investor A",notes:"",createdAt:now,updatedAt:now};
 const opportunity:Opportunity={id:"o1",clientId:"c1",title:"Solar investment",kind:"INVESTMENT",status:"NEW",notes:"",createdAt:now,updatedAt:now};
@@ -38,4 +38,5 @@ describe("corporate signatory evidence",()=>{
  it("rejects expired or revoked evidence for current authority",()=>{expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,effectiveTo:"2025-01-01T00:00:00.000Z"}]},now)).toBe(false);expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,verificationStatus:"REVOKED"}]},now)).toBe(false);});
  it("keeps an unverified signatory record non-authorizing",()=>expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[{...signatory,verificationStatus:"UNVERIFIED"}],corporateAuthorityEvidence:[{...evidence,verificationStatus:"UNVERIFIED"}]},now)).toBe(false));
  it("requires all named co-signatories to be verified for joint signature",()=>expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[{...signatory,signatureMode:"JOINT",requiredCoSignatories:["Second Signer"]}],corporateAuthorityEvidence:[evidence]},now)).toBe(false));
+ it("rejects a signatory listed as their own co-signatory",()=>expect(validAuthorizedSignatory({...signatory,signatureMode:"JOINT",requiredCoSignatories:["Authorized Director"]})).toBe(false));
 });
