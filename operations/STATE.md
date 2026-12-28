@@ -420,3 +420,12 @@ The new charter, research plan, requirements extension and domain model are rese
 - This verifies CRM domain validation, transition semantics, conversion metadata, project provenance and the Web application build on this exact checkpoint.
 - IndexedDB transaction behavior is still not integration-tested in a browser; browser E2E/offline and complete workflow acceptance remain open.
 - This result applies to commit `fbee0475897e0fe0db77230b1af7b724902efba1`. The current operational record update that follows requires CI on its own resulting head.
+
+
+### Exact PR-head CRM CI confirmation — run #61 — 2026-12-28
+- GitHub Actions run `52289089039` completed SUCCESS on exact PR head `9ee16d33b85344da3598ba186dacfa4a4be77d4c`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 22 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist` uploaded successfully (artifact ID `18048470503`).
+- This verifies the CRM implementation and test suite on the exact PR head before this operational note. The note itself is documentation-only; its resulting commit must also receive a CI result before that exact head is marked verified.
