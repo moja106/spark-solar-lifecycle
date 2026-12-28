@@ -14,7 +14,8 @@
     "validFrom",
     "evidenceIds",
     "verificationStatus",
-    "notes"
+    "notes",
+    "authorizedActions"
   ],
   "properties": {
     "id": {
@@ -69,9 +70,7 @@
       "enum": [
         "UNVERIFIED",
         "REVIEWED",
-        "VERIFIED",
-        "EXPIRED",
-        "REVOKED"
+        "VERIFIED"
       ]
     },
     "reviewer": {
@@ -83,6 +82,29 @@
     },
     "notes": {
       "type": "string"
+    },
+    "authorizedActions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "APPROVE_MANDATE",
+          "EXECUTE_MANDATE",
+          "SIGN_CONTRACT",
+          "COMMIT_EXPENDITURE",
+          "REPRESENT_BEFORE_AUTHORITY",
+          "RECEIVE_FUNDS",
+          "APPOINT_SUBAGENT"
+        ]
+      }
+    },
+    "revokedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revocationEvidenceRef": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "allOf": [
@@ -117,6 +139,46 @@
       "then": {
         "properties": {
           "requiredCoSignatories": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revokedAt"
+        ]
+      },
+      "then": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      },
+      "then": {
+        "required": [
+          "revokedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verificationStatus": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "authorizedActions": {
             "minItems": 1
           }
         }

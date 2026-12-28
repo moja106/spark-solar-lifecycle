@@ -25,6 +25,6 @@ export function validBackup(v:unknown):v is Backup{
  if(workspaceErrors.length)return false;
  const companyIds=new Set(companies.map(x=>x.id)),projectIds=new Set(projects.map(x=>x.id));
  const companyById=new Map(companies.map(c=>[c.id,c]));
- return mandates.every(m=>validateMandateRelations(m,companyIds,projectIds).length===0&&(!["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(m.status)||hasVerifiedSignatory(companyById.get(m.principalCompanyId)!,b.exportedAt as string)));
+ return mandates.every(m=>{const company=companyById.get(m.principalCompanyId);if(!company||validateMandateRelations(m,companyIds,projectIds).length!==0)return false;const approvalRequired=["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(m.status);const executionRequired=["EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(m.status);return (!approvalRequired||hasVerifiedSignatory(company,m.approvedAt!,"APPROVE_MANDATE",m.approvedBySignatoryId))&&(!executionRequired||hasVerifiedSignatory(company,m.executedAt!,"EXECUTE_MANDATE",m.executedBySignatoryId));});
 }
 export async function checksum(s:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}

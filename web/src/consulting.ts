@@ -18,14 +18,15 @@ export type MandateService = typeof mandateServices[number];
 export type AuthorityAction = "ANALYSE" | "ADVISE" | "RECOMMEND" | "PREPARE_DOCUMENTS" | "COORDINATE" | "SUBMIT_FOR_PRINCIPAL_APPROVAL" | "APPROVE_TECHNICAL_DELIVERABLE" | "APPROVE_BUDGET" | "COMMIT_EXPENDITURE" | "SIGN_CONTRACT" | "REPRESENT_BEFORE_AUTHORITY" | "RECEIVE_FUNDS" | "APPOINT_SUBAGENT";
 export type IranianCompanyLegalForm = "UNCONFIRMED" | "PUBLIC_JOINT_STOCK" | "PRIVATE_JOINT_STOCK" | "LIMITED_LIABILITY" | "GENERAL_PARTNERSHIP" | "LIMITED_PARTNERSHIP" | "COOPERATIVE" | "OTHER";
 export type CorporateAuthorityEvidenceKind = "ARTICLES_OF_ASSOCIATION" | "ARTICLES_AMENDMENT" | "OFFICIAL_GAZETTE_NOTICE" | "COMPANY_REGISTRATION_EXTRACT" | "BOARD_RESOLUTION" | "SHAREHOLDERS_RESOLUTION" | "MANAGING_DIRECTOR_APPOINTMENT" | "SIGNATORY_AUTHORITY_NOTICE" | "POWER_OF_ATTORNEY" | "OTHER";
-export type AuthorityVerificationStatus = "UNVERIFIED" | "REVIEWED" | "VERIFIED" | "EXPIRED" | "REVOKED";
-export interface CorporateAuthorityEvidence { id:string; kind:CorporateAuthorityEvidenceKind; reference:string; issuer:string; issueDate?:string; effectiveFrom?:string; effectiveTo?:string; sourceUrl?:string; fileHash?:string; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; notes:string }
-export interface AuthorizedSignatory { id:string; name:string; position:string; signatureMode:"SOLE"|"JOINT"|"OTHER"; requiredCoSignatories:string[]; authorityScope:string; amountLimitIRR?:number; validFrom:string; validTo?:string; evidenceIds:string[]; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; notes:string }
+export type AuthorityVerificationStatus = "UNVERIFIED" | "REVIEWED" | "VERIFIED";
+export type CorporateAuthorityAction = "APPROVE_MANDATE" | "EXECUTE_MANDATE" | "SIGN_CONTRACT" | "COMMIT_EXPENDITURE" | "REPRESENT_BEFORE_AUTHORITY" | "RECEIVE_FUNDS" | "APPOINT_SUBAGENT";
+export interface CorporateAuthorityEvidence { id:string; kind:CorporateAuthorityEvidenceKind; reference:string; issuer:string; issueDate?:string; effectiveFrom?:string; effectiveTo?:string; sourceUrl?:string; fileHash?:string; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; revokedAt?:ISODateTime; revocationEvidenceRef?:string; notes:string }
+export interface AuthorizedSignatory { id:string; name:string; position:string; signatureMode:"SOLE"|"JOINT"|"OTHER"; requiredCoSignatories:string[]; authorityScope:string; amountLimitIRR?:number; validFrom:string; validTo?:string; evidenceIds:string[]; authorizedActions:CorporateAuthorityAction[]; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; revokedAt?:ISODateTime; revocationEvidenceRef?:string; notes:string }
 export interface PrincipalCompany { id:string; legalName:string; jurisdiction:"IR"; legalForm?:IranianCompanyLegalForm; registrationNumber?:string; nationalId?:string; address:string; primaryContactName?:string; primaryContactRole?:string; phone?:string; email?:string; corporateAuthorityEvidence?:CorporateAuthorityEvidence[]; authorizedSignatories?:AuthorizedSignatory[]; notes:string; createdAt:ISODateTime; updatedAt:ISODateTime }
 export interface MandateScopeItem { service:MandateService; included:boolean; description:string; deliverable:string; acceptanceCriteria:string }
 export interface MandateAuthorityGrant { id:string; action:AuthorityAction; scopeDescription:string; projectIds:string[]; amountLimitIRR?:number; validFrom:string; validTo?:string; evidenceReference:string; grantorAuthorityEvidenceRef:string; status:"ACTIVE"|"SUSPENDED"|"REVOKED" }
 export interface MandateStatusEvent { from:MandateStatus; to:MandateStatus; at:ISODateTime; evidenceReference?:string }
-export interface Mandate { id:string; principalCompanyId:string; title:string; instrumentType:MandateInstrumentType; instrumentReference?:string; objective:string; status:MandateStatus; effectiveFrom:string; effectiveTo?:string; revision:number; projectIds:string[]; scopeItems:MandateScopeItem[]; excludedServices:string[]; reservedDecisions:string[]; authorityGrants:MandateAuthorityGrant[]; approvalEvidenceRef?:string; approvedAt?:ISODateTime; executedEvidenceRef?:string; executedAt?:ISODateTime; statusHistory:MandateStatusEvent[]; createdAt:ISODateTime; updatedAt:ISODateTime }
+export interface Mandate { id:string; principalCompanyId:string; title:string; instrumentType:MandateInstrumentType; instrumentReference?:string; objective:string; status:MandateStatus; effectiveFrom:string; effectiveTo?:string; revision:number; projectIds:string[]; scopeItems:MandateScopeItem[]; excludedServices:string[]; reservedDecisions:string[]; authorityGrants:MandateAuthorityGrant[]; approvalEvidenceRef?:string; approvedAt?:ISODateTime; approvedBySignatoryId?:string; executedEvidenceRef?:string; executedAt?:ISODateTime; executedBySignatoryId?:string; statusHistory:MandateStatusEvent[]; createdAt:ISODateTime; updatedAt:ISODateTime }
 
 const dateOk=(v:unknown)=>typeof v==="string"&&!Number.isNaN(Date.parse(v));
 const nonempty=(v:unknown)=>typeof v==="string"&&v.trim().length>0;
@@ -53,20 +54,21 @@ export function canTransitionOpportunityStatus(from:OpportunityStatus,to:Opportu
 
 const legalForms:IranianCompanyLegalForm[]=["UNCONFIRMED","PUBLIC_JOINT_STOCK","PRIVATE_JOINT_STOCK","LIMITED_LIABILITY","GENERAL_PARTNERSHIP","LIMITED_PARTNERSHIP","COOPERATIVE","OTHER"];
 const authorityEvidenceKinds:CorporateAuthorityEvidenceKind[]=["ARTICLES_OF_ASSOCIATION","ARTICLES_AMENDMENT","OFFICIAL_GAZETTE_NOTICE","COMPANY_REGISTRATION_EXTRACT","BOARD_RESOLUTION","SHAREHOLDERS_RESOLUTION","MANAGING_DIRECTOR_APPOINTMENT","SIGNATORY_AUTHORITY_NOTICE","POWER_OF_ATTORNEY","OTHER"];
-const verificationStatuses:AuthorityVerificationStatus[]=["UNVERIFIED","REVIEWED","VERIFIED","EXPIRED","REVOKED"];
+const verificationStatuses:AuthorityVerificationStatus[]=["UNVERIFIED","REVIEWED","VERIFIED"];
+const corporateActions:CorporateAuthorityAction[]=["APPROVE_MANDATE","EXECUTE_MANDATE","SIGN_CONTRACT","COMMIT_EXPENDITURE","REPRESENT_BEFORE_AUTHORITY","RECEIVE_FUNDS","APPOINT_SUBAGENT"];
 export function validCorporateAuthorityEvidence(v:unknown):v is CorporateAuthorityEvidence {
  if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
  return nonempty(x.id)&&authorityEvidenceKinds.includes(x.kind as CorporateAuthorityEvidenceKind)&&nonempty(x.reference)&&nonempty(x.issuer)&&verificationStatuses.includes(x.verificationStatus as AuthorityVerificationStatus)&&typeof x.notes==="string"&&
  (x.issueDate===undefined||dateOk(x.issueDate))&&(x.effectiveFrom===undefined||dateOk(x.effectiveFrom))&&(x.effectiveTo===undefined||(dateOk(x.effectiveTo)&&(x.effectiveFrom===undefined||Date.parse(String(x.effectiveTo))>=Date.parse(String(x.effectiveFrom)))))&&
- (x.sourceUrl===undefined||typeof x.sourceUrl==="string")&&(x.fileHash===undefined||typeof x.fileHash==="string")&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&
+ (x.sourceUrl===undefined||typeof x.sourceUrl==="string")&&(x.fileHash===undefined||typeof x.fileHash==="string")&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&(x.revokedAt===undefined||dateOk(x.revokedAt))&&(x.revocationEvidenceRef===undefined||nonempty(x.revocationEvidenceRef))&&((x.revokedAt===undefined)===(x.revocationEvidenceRef===undefined))&&
  (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)));
 }
 export function validAuthorizedSignatory(v:unknown):v is AuthorizedSignatory {
  if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
  return nonempty(x.id)&&nonempty(x.name)&&nonempty(x.position)&&["SOLE","JOINT","OTHER"].includes(String(x.signatureMode))&&Array.isArray(x.requiredCoSignatories)&&x.requiredCoSignatories.every(nonempty)&&nonempty(x.authorityScope)&&dateOk(x.validFrom)&&
  (x.validTo===undefined||(dateOk(x.validTo)&&Date.parse(String(x.validTo))>=Date.parse(String(x.validFrom))))&&Array.isArray(x.evidenceIds)&&x.evidenceIds.every(nonempty)&&verificationStatuses.includes(x.verificationStatus as AuthorityVerificationStatus)&&typeof x.notes==="string"&&
- (x.amountLimitIRR===undefined||(typeof x.amountLimitIRR==="number"&&Number.isFinite(x.amountLimitIRR)&&x.amountLimitIRR>=0))&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&
- (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)&&x.evidenceIds.length>0))&&(x.signatureMode!=="JOINT"||(x.requiredCoSignatories.length>0&&!x.requiredCoSignatories.includes(String(x.name))));
+ (x.amountLimitIRR===undefined||(typeof x.amountLimitIRR==="number"&&Number.isFinite(x.amountLimitIRR)&&x.amountLimitIRR>=0))&&Array.isArray(x.authorizedActions)&&x.authorizedActions.every(a=>corporateActions.includes(a as CorporateAuthorityAction))&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&(x.revokedAt===undefined||dateOk(x.revokedAt))&&(x.revocationEvidenceRef===undefined||nonempty(x.revocationEvidenceRef))&&((x.revokedAt===undefined)===(x.revocationEvidenceRef===undefined))&&
+ (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)&&x.evidenceIds.length>0&&x.authorizedActions.length>0))&&(x.signatureMode!=="JOINT"||(x.requiredCoSignatories.length>0&&!x.requiredCoSignatories.includes(String(x.name))));
 }
 export function validPrincipalCompany(v:unknown):v is PrincipalCompany {
  if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
@@ -79,11 +81,13 @@ export function validPrincipalCompany(v:unknown):v is PrincipalCompany {
  const evidenceById=new Map((evidence as CorporateAuthorityEvidence[]).map(e=>[e.id,e]));
  return (signatories as AuthorizedSignatory[]).every(s=>s.evidenceIds.every(id=>evidenceById.has(id))&&(s.verificationStatus!=="VERIFIED"||s.evidenceIds.every(id=>evidenceById.get(id)?.verificationStatus==="VERIFIED")));
 }
-export function hasVerifiedSignatory(company:PrincipalCompany,at=new Date().toISOString()):boolean {
+export function hasVerifiedSignatory(company:PrincipalCompany,at=new Date().toISOString(),action:CorporateAuthorityAction="APPROVE_MANDATE",signatoryId?:string):boolean {
  const now=Date.parse(at);
  if(!company.legalForm||company.legalForm==="UNCONFIRMED")return false;
- const current=(s:AuthorizedSignatory)=>s.verificationStatus==="VERIFIED"&&Date.parse(s.validFrom)<=now&&(s.validTo===undefined||Date.parse(s.validTo)>=now)&&s.evidenceIds.length>0&&s.evidenceIds.every(id=>(company.corporateAuthorityEvidence??[]).some(e=>e.id===id&&e.verificationStatus==="VERIFIED"&&(e.effectiveFrom===undefined||Date.parse(e.effectiveFrom)<=now)&&(e.effectiveTo===undefined||Date.parse(e.effectiveTo)>=now)));
- return (company.authorizedSignatories??[]).some(s=>current(s)&&(s.signatureMode!=="JOINT"||s.requiredCoSignatories.every(name=>(company.authorizedSignatories??[]).some(other=>other.id!==s.id&&other.name===name&&current(other)))));
+ const current=(s:AuthorizedSignatory)=>s.verificationStatus==="VERIFIED"&&!!s.reviewedAt&&Date.parse(s.reviewedAt)<=now&&(s.revokedAt===undefined||Date.parse(s.revokedAt)>now)&&s.authorizedActions.includes(action)&&Date.parse(s.validFrom)<=now&&(s.validTo===undefined||Date.parse(s.validTo)>=now)&&s.evidenceIds.length>0&&s.evidenceIds.every(id=>(company.corporateAuthorityEvidence??[]).some(e=>e.id===id&&e.verificationStatus==="VERIFIED"&&!!e.reviewedAt&&Date.parse(e.reviewedAt)<=now&&(e.revokedAt===undefined||Date.parse(e.revokedAt)>now)&&(e.effectiveFrom===undefined||Date.parse(e.effectiveFrom)<=now)&&(e.effectiveTo===undefined||Date.parse(e.effectiveTo)>=now)));
+ const signatories=company.authorizedSignatories??[];
+ const candidates=signatoryId?signatories.filter(s=>s.id===signatoryId):signatories;
+ return candidates.some(s=>current(s)&&(s.signatureMode!=="JOINT"||s.requiredCoSignatories.every(name=>signatories.some(other=>other.id!==s.id&&other.name===name&&current(other)))));
 }
 
 const mandateStatuses:MandateStatus[]=["DRAFT","UNDER_REVIEW","APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"];
@@ -103,8 +107,8 @@ export function validMandate(v:unknown):v is Mandate {
  return nonempty(x.id)&&nonempty(x.principalCompanyId)&&nonempty(x.title)&&["CONSULTING_SERVICES","PROJECT_MANAGEMENT","DEVELOPMENT_SERVICES","AGENCY_POWER_OF_ATTORNEY","OTHER"].includes(String(x.instrumentType))&&nonempty(x.objective)&&mandateStatuses.includes(status)&&dateOk(x.effectiveFrom)&&
  (x.effectiveTo===undefined||(dateOk(x.effectiveTo)&&Date.parse(String(x.effectiveTo))>=Date.parse(String(x.effectiveFrom))))&&Number.isInteger(x.revision)&&Number(x.revision)>=1&&Array.isArray(x.projectIds)&&x.projectIds.length>0&&x.projectIds.every(nonempty)&&new Set(x.projectIds as string[]).size===(x.projectIds as string[]).length&&scopeOk&&Array.isArray(x.excludedServices)&&x.excludedServices.every(s=>typeof s==="string")&&Array.isArray(x.reservedDecisions)&&x.reservedDecisions.every(s=>typeof s==="string")&&Array.isArray(x.authorityGrants)&&x.authorityGrants.every(validMandateAuthorityGrant)&&Array.isArray(x.statusHistory)&&x.statusHistory.every(e=>!!e&&typeof e==="object"&&mandateStatuses.includes((e as Record<string,unknown>).from as MandateStatus)&&mandateStatuses.includes((e as Record<string,unknown>).to as MandateStatus)&&canTransitionMandateStatus((e as Record<string,unknown>).from as MandateStatus,(e as Record<string,unknown>).to as MandateStatus)&&dateOk((e as Record<string,unknown>).at))&&dateOk(x.createdAt)&&dateOk(x.updatedAt)&&
  (x.instrumentReference===undefined||typeof x.instrumentReference==="string")&&
- (!approvalRequired||(nonempty(x.approvalEvidenceRef)&&dateOk(x.approvedAt)))&&
- (!executionRequired||(nonempty(x.executedEvidenceRef)&&dateOk(x.executedAt)));
+ (!approvalRequired||(nonempty(x.approvalEvidenceRef)&&dateOk(x.approvedAt)&&nonempty(x.approvedBySignatoryId)))&&
+ (!executionRequired||(nonempty(x.executedEvidenceRef)&&dateOk(x.executedAt)&&nonempty(x.executedBySignatoryId)));
 }
 export function validateMandateRelations(m:Mandate,principalCompanyIds:Set<string>,projectIds:Set<string>):string[] {
  const errors:string[]=[];
