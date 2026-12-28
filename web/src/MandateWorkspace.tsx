@@ -72,13 +72,13 @@ export function MandateWorkspace(){
     </div>
     <label>نشانی ثبت‌شده<input value={companyForm.address} onChange={e=>setCompanyForm({...companyForm,address:e.target.value})}/></label>
     <div className="form-grid">
-     <label>نماینده/رابط شرکت<input value={companyForm.primaryContactName} onChange={e=>setCompanyForm({...companyForm,primaryContactName:e.target.value})}/></label>
+     <label>رابط اجرایی شرکت (نه لزوماً صاحب امضا)<input value={companyForm.primaryContactName} onChange={e=>setCompanyForm({...companyForm,primaryContactName:e.target.value})}/></label>
      <label>سمت<input value={companyForm.primaryContactRole} onChange={e=>setCompanyForm({...companyForm,primaryContactRole:e.target.value})}/></label>
      <label>تلفن<input value={companyForm.phone} onChange={e=>setCompanyForm({...companyForm,phone:e.target.value})}/></label>
      <label>ایمیل<input type="email" value={companyForm.email} onChange={e=>setCompanyForm({...companyForm,email:e.target.value})}/></label>
     </div>
     <label>یادداشت و مستندات بررسی‌شده<textarea rows={2} value={companyForm.notes} onChange={e=>setCompanyForm({...companyForm,notes:e.target.value})}/></label>
-    <div className="actions"><button className="primary" disabled={busy}>{company?"به‌روزرسانی شرکت اصلی":"ثبت شرکت اصلی"}</button></div>
+    <div className="note">نوع شخصیت حقوقی و مدارک صاحب امضای مجاز در این نسخه ثبت و راستی‌آزمایی نمی‌شود. رابط اجرایی شرکت، به‌خودی‌خود نماینده قانونی یا صاحب امضا محسوب نمی‌شود.</div><div className="actions"><button className="primary" disabled={busy}>{company?"به‌روزرسانی شرکت اصلی":"ثبت شرکت اصلی"}</button></div>
     {company&&<p className="note">شرکت اصلی فعال: {company.legalName}. اشخاص و سازمان‌های دیگر در نقش طرف پروژه ثبت می‌شوند، نه مشتریان مستقل.</p>}
    </form>
    <form onSubmit={saveMandate}>
@@ -101,7 +101,7 @@ export function MandateWorkspace(){
     <button className="primary" disabled={busy||!company||!projects.length}>ثبت پیش‌نویس مأموریت</button>
    </form>
   </div>
-  <div className="mandate-list"><h3>مأموریت‌های ثبت‌شده</h3>{mandates.length===0?<p className="empty">هنوز مأموریتی ثبت نشده است.</p>:mandates.map(m=><div className="crm-row" key={m.id}><div><b>{m.title}</b><small>{instrumentLabels[m.instrumentType]} · {m.projectIds.length.toLocaleString("fa-IR")} پروژه · نسخه {m.revision}</small><small>{statusLabels[m.status]} · {m.effectiveFrom.slice(0,10)}</small><small>{m.authorityGrants.length?"اختیارات صریح ثبت‌شده: "+m.authorityGrants.length:"هیچ اختیار بیرونی ثبت نشده است"}</small></div>{m.status==="DRAFT"&&<button className="text-button" disabled={busy} onClick={()=>void submitForReview(m)}>ارسال برای بررسی</button>}</div>)}</div>
+  <div className="mandate-list"><h3>مأموریت‌های ثبت‌شده</h3>{mandates.length===0?<p className="empty">هنوز مأموریتی ثبت نشده است.</p>:mandates.map(m=><div className="crm-row" key={m.id}><div><b>{m.title}</b><small>{instrumentLabels[m.instrumentType]} · {m.projectIds.length.toLocaleString("fa-IR")} پروژه · نسخه {m.revision}</small><small>{statusLabels[m.status]} · {m.effectiveFrom.slice(0,10)}</small><small>{m.authorityGrants.length?"اختیارات صریح ثبت‌شده: "+m.authorityGrants.length:"هیچ اختیار بیرونی ثبت نشده است"}</small></div>{m.status==="DRAFT"&&<button className="text-button" disabled={busy} onClick={()=>void submitForReview(m)}>ارسال برای بررسی داخلی</button>}</div>)}</div>
   <p className="note mandate-warning">ثبت مأموریت به معنی تصویب یا انعقاد قرارداد نیست. هیچ اختیار امضا، تعهد مالی، دریافت وجه، نمایندگی نزد مراجع یا تعیین پیمانکار فرعی به‌صورت پیش‌فرض اعطا نمی‌شود.</p>
   <p className="mandate-status">{message}</p>
  </section>;
