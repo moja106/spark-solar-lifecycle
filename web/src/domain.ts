@@ -15,7 +15,7 @@ export function validBackup(v:unknown):v is Backup{
  const arrays=["projects","clients","opportunities","sites","scenarios","checklists","reports","principalCompanies","mandates"];
  if(!arrays.every(k=>Array.isArray(b[k])))return false;
  const projects=b.projects as Project[],clients=b.clients as Client[],opportunities=b.opportunities as Opportunity[],sites=b.sites as Site[],scenarios=b.scenarios as FinancialScenario[],checklists=b.checklists as RegulatoryChecklist[],reports=b.reports as ConsultingReport[],companies=b.principalCompanies as PrincipalCompany[],mandates=b.mandates as Mandate[];
- const unique=(items:{id:string}[])=>new Set(items.map(x=>x.id)).size===items.length;
+ const unique=(items:unknown[])=>items.every(x=>!!x&&typeof x==="object"&&typeof (x as Record<string,unknown>).id==="string")&&new Set(items.map(x=>(x as Record<string,unknown>).id)).size===items.length;
  if(![projects,clients,opportunities,sites,scenarios,checklists,reports,companies,mandates].every(unique))return false;
  if(!projects.every(validProject)||!clients.every(validClient)||!opportunities.every(validOpportunity)||!sites.every(validSite)||!scenarios.every(validScenario)||!companies.every(validPrincipalCompany)||!mandates.every(validMandate)||companies.length>1)return false;
  if(checklists.some(x=>!x||typeof x.id!=="string"||!Array.isArray(x.items))||reports.some(x=>!x||typeof x.id!=="string"||typeof x.clientId!=="string"||typeof x.projectId!=="string"||typeof x.title!=="string"))return false;
