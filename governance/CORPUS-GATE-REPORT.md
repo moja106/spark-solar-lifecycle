@@ -49,3 +49,8 @@ START_HERE → canonical charter → research plan / requirements / ADR / domain
 ## Limitations of this gate
 
 The repository contains 47 tracked files. The audit verified paths, blob identities, content and key dependencies; it did not claim a full independent legal/technical validation of every research claim, nor a runtime/browser/Android/GIS test. GitHub Pages deployment state was not confirmed. No destructive data deletion or branch deletion was performed.
+
+
+## Governance PR registration
+
+The proposed correction is registered as PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5. It is open and unmerged. CI for the initial PR head was queued at reconciliation; final-head CI must be observed before verification. Owner acceptance remains pending.

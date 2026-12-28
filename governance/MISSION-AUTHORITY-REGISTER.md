@@ -23,7 +23,7 @@ HAGEP-1.3.1; APPLY-ASAMES-1.0.0 / ASAMES-APPLY-MASTER-001; ASAMES-CORPUS-GATE-00
 
 ## Active execution route
 
-main is canonical. Governance realignment branch governance/spark-mission-realignment-001 is the single focused proposed change set. PR URL will be recorded after creation. No other branch is designated as active execution baseline.
+main is canonical. Governance realignment branch governance/spark-mission-realignment-001 is the single focused proposed change set. Governance PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5 (open; owner review/acceptance pending). No other branch is designated as active execution baseline.
 
 ## Supersession and dispositions
 

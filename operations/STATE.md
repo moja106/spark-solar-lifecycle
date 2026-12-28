@@ -4,7 +4,10 @@
 **Canonical mission:** SPARK-IRAN-ECOSYSTEM-001  
 **Canonical issue:** https://github.com/moja106/spark-solar-lifecycle/issues/1  
 **Canonical branch:** main  
-**State:** Governance realignment prepared on a dedicated PR branch; owner acceptance pending.
+**State:** Governance realignment submitted in PR #5; open and awaiting owner review/acceptance.
+
+- Governance branch head before PR registration update: 5494b910b919f65fc407372a9018d053de19bb19.
+- Governance PR: https://github.com/moja106/spark-solar-lifecycle/pull/5 (open; not merged).
 
 ## 1. Verified repository baseline
 

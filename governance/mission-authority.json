@@ -27,9 +27,23 @@
     "PSP-1.0"
   ],
   "platformBaseline": {
-    "android": ["Kotlin", "Jetpack Compose", "Room/SQLite"],
-    "web": ["TypeScript", "React", "Vite", "IndexedDB", "Service Worker"],
-    "shared": ["versioned JSON schemas", "canonical fixtures", "cross-platform conformance tests"],
+    "android": [
+      "Kotlin",
+      "Jetpack Compose",
+      "Room/SQLite"
+    ],
+    "web": [
+      "TypeScript",
+      "React",
+      "Vite",
+      "IndexedDB",
+      "Service Worker"
+    ],
+    "shared": [
+      "versioned JSON schemas",
+      "canonical fixtures",
+      "cross-platform conformance tests"
+    ],
     "offlineFirst": true,
     "mandatoryBackend": false,
     "gis": "prototype-gated"
@@ -49,5 +63,11 @@
     "tested": "PENDING_CI",
     "verified": "PENDING_CI_AND_REVIEW",
     "ownerAccepted": false
+  },
+  "pullRequest": {
+    "number": 5,
+    "url": "https://github.com/moja106/spark-solar-lifecycle/pull/5",
+    "state": "OPEN",
+    "merged": false
   }
 }
