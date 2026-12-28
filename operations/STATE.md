@@ -356,3 +356,11 @@ The new charter, research plan, requirements extension and domain model are rese
   - Regression tests for project-life horizon and zero-CAPEX boundaries: `808b037ead581f331906a8722d6f1315bf771d33`.
 - The latest corrective commit is now `808b037ead581f331906a8722d6f1315bf771d33`; no CI run/status has yet been observed for this exact commit. The change remains IMPLEMENTED, not TESTED/VERIFIED.
 - PR #4 remains open and unmerged. The earlier CI run #44 is not evidence for the later payback correction.
+
+
+### Verified Web engineering baseline — run #46 — 2026-12-28
+- GitHub Actions run `52288116394` completed with conclusion `SUCCESS` on exact commit `ed3273b13cb5db4c25434a41ad11b86cf5a81a76`.
+- Job `web`: dependency installation SUCCESS; `npm test` SUCCESS (3 test files, 16 tests); `npm run build` SUCCESS; `spark-web-dist` artifact upload SUCCESS.
+- The successful run validates the corrected negative-IRR behavior, discount-rate contract boundary, payback horizon and zero-CAPEX regression cases on this exact PR head.
+- This is Web unit-test and production-build verification only. It does not establish browser E2E, actual offline behavior, Android, cross-platform parity, full backup/restore or product acceptance.
+- PR #4 remains open and unmerged. The verified Web baseline is now suitable for the next scoped CRM increment.
