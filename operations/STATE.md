@@ -6,7 +6,7 @@
 **Canonical branch:** main  
 **State:** Governance realignment submitted in PR #5; open and awaiting owner review/acceptance.
 
-- Current governance branch head at 2026-12-28 14:36:55Z: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865.
+- Last fully verified governance checkpoint before the final metadata-reconciliation patch: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865.
 - Governance PR: https://github.com/moja106/spark-solar-lifecycle/pull/5 (open; not merged).
 
 ## 1. Verified repository baseline
@@ -83,9 +83,9 @@ IMPLEMENTED: source code or governance artifacts exist.
 TESTED/VERIFIED: only exact evidence and scope cited above.  
 OWNER-ACCEPTED: not yet recorded for this governance PR or complete product.
 
-## 8. Governance PR verification checkpoint
+## 8. Governance PR verification checkpoint (historical checkpoint; not the post-reconciliation head)
 
-Latest PR head: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865 (2026-12-28 14:36:55Z). SPARK Web CI run 52316909264 and SPARK Web — GitHub Pages run 52316909263 both completed SUCCESS on this exact head. The latter verified build, tests and Pages artifact; deployment was correctly skipped for the pull_request event. These runs do not establish product or owner acceptance.
+Last fully verified PR checkpoint: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865 (2026-12-28 14:36:55Z). Web CI run 52316909264 and Pages build/test/artifact run 52316909263 both completed SUCCESS on that exact checkpoint. Subsequent commits reconcile governance metadata; their exact-head CI must be verified separately. The PR Pages deploy job was correctly skipped for the pull_request event.
 
 ## 9. Deployment reconciliation
 

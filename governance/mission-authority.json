@@ -60,8 +60,8 @@
     "registered": true,
     "corrected": "PROPOSED_FOR_OWNER_ACCEPTANCE",
     "implemented": "GOVERNANCE_PR_OPEN_UNMERGED",
-    "tested": "WEB_CI_AND_PAGES_BUILD_SUCCESS_ON_EXACT_PR_HEAD",
-    "verified": "PARTIAL_REPOSITORY_CI_BUILD_ONLY",
+    "tested": "SUCCESS_ON_PREVIOUS_CHECKPOINT; POST_RECONCILIATION_HEAD_REVALIDATION_REQUIRED",
+    "verified": "PARTIAL_REPOSITORY_CI_BUILD_ONLY; OWNER_REVIEW_PENDING",
     "ownerAccepted": false
   },
   "pullRequest": {
@@ -70,12 +70,12 @@
     "state": "OPEN",
     "merged": false
   },
-  "currentGovernanceHead": "5aa4974bfe26ccb610c7cd7ce6c6f75407957865",
   "verification": {
-    "head": "5aa4974bfe26ccb610c7cd7ce6c6f75407957865",
+    "lastVerifiedCheckpoint": "5aa4974bfe26ccb610c7cd7ce6c6f75407957865",
     "webCiRun": 52316909264,
     "pagesBuildRun": 52316909263,
     "pagesDeploymentOnPullRequest": "SKIPPED_AS_EXPECTED",
+    "subsequentMetadataReconciliationRequiresFreshExactHeadCI": true,
     "productAcceptance": false,
     "ownerAcceptance": false
   }

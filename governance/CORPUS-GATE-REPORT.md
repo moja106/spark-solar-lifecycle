@@ -52,9 +52,9 @@ START_HERE → canonical charter → research plan / requirements / ADR / domain
 
 ## Limitations of this gate
 
-The repository contains 47 tracked files. The audit verified paths, blob identities, content and key dependencies; it did not claim a full independent legal/technical validation of every research claim, nor a runtime/browser/Android/GIS test. GitHub Pages deployment state was not confirmed. No destructive data deletion or branch deletion was performed.
+The repository contains 47 tracked files. The audit verified paths, blob identities, content and key dependencies; it did not claim a full independent legal/technical validation of every research claim, nor a runtime/browser/Android/GIS test. Main Pages deploy-job success is recorded in run 52294807715; direct public URL reachability and custom-domain status were not independently confirmed. No destructive data deletion or branch deletion was performed.
 
 
 ## Governance PR registration
 
-The proposed correction is registered as PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5. It is open and unmerged. Final PR head 50e9168d77d57fd5b80262730a751f743c561f9f passed SPARK Web CI run 52316441435 and Pages build/test/artifact run 52316441504; both completed SUCCESS on that exact head. The PR deployment job was skipped as expected. Owner acceptance remains pending.
+The proposed correction is registered as PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5. It is open and unmerged. Last fully verified PR checkpoint before the metadata-reconciliation patch: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865. SPARK Web CI run 52316909264 and Pages build/test/artifact run 52316909263 completed SUCCESS on that exact head; PR deploy was skipped as expected. Subsequent metadata-reconciliation commits require fresh exact-head CI verification. Owner acceptance remains pending.
