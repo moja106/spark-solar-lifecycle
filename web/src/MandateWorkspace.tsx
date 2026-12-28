@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { allProjects } from "./database";
+import { allMandates, allPrincipalCompanies, putMandate, putPrincipalCompany, transitionMandateStatus } from "./consulting-database";
+import { mandateServices } from "./consulting";
+import type { Mandate, MandateInstrumentType, MandateService, PrincipalCompany } from "./consulting";
+import type { Project as SolarProject } from "./domain";
+
+const serviceLabels:Record<MandateService,string>={
+ MARKET_RESEARCH:"پژوهش بازار",SITE_SCREENING:"غربالگری سایت",TECHNICAL_FEASIBILITY:"امکان‌سنجی فنی",FINANCIAL_FEASIBILITY:"امکان‌سنجی مالی",REGULATORY_RESEARCH:"پژوهش مقرراتی",PERMIT_COORDINATION:"هماهنگی مجوزها",ENGINEERING_COORDINATION:"هماهنگی مهندسی",PROCUREMENT_SUPPORT:"پشتیبانی تأمین",EPC_COORDINATION:"هماهنگی EPC",CONSTRUCTION_MONITORING:"پایش ساخت",COMMISSIONING_SUPPORT:"پشتیبانی راه‌اندازی",ASSET_MANAGEMENT:"مدیریت دارایی",OPERATIONS_MAINTENANCE:"بهره‌برداری و نگهداری",REPOWERING:"بازتوانی",DECOMMISSIONING:"برچیدن و پایان عمر"
+};
+const statusLabels:Record<Mandate["status"],string>={DRAFT:"پیش‌نویس",UNDER_REVIEW:"در حال بررسی",APPROVED:"تصویب‌شده",EXECUTED:"امضاشده/منعقد",ACTIVE:"فعال",SUSPENDED:"معلق",COMPLETED:"تکمیل‌شده",TERMINATED:"خاتمه‌یافته",EXPIRED:"منقضی"};
+const instrumentLabels:Record<MandateInstrumentType,string>={CONSULTING_SERVICES:"خدمات مشاوره",PROJECT_MANAGEMENT:"مدیریت پروژه",DEVELOPMENT_SERVICES:"خدمات توسعه پروژه",AGENCY_POWER_OF_ATTORNEY:"وکالت‌نامه/اختیار نمایندگی",OTHER:"سایر"};
+const reserved=["تصمیم نهایی سرمایه‌گذاری و Go/No-Go","خرید، اجاره یا تعهد حقوقی زمین","امضای قرارداد اتصال شبکه یا PPA","تأمین مالی، بدهی و تضمین‌ها","تعهد CAPEX و تغییر بودجه","انتخاب و امضای قرارداد EPC","پذیرش نهایی راه‌اندازی و تحویل","تصویب بازتوانی یا برچیدن"];
+
+export function MandateWorkspace(){
+ const [company,setCompany]=useState<PrincipalCompany|null>(null);
+ const [projects,setProjects]=useState<SolarProject[]>([]);
+ const [mandates,setMandates]=useState<Mandate[]>([]);
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState("برای آغاز، شرکت اصلی و سپس مأموریت تفویض‌شده را ثبت کنید.");
+ const [companyForm,setCompanyForm]=useState({legalName:"",registrationNumber:"",nationalId:"",address:"",primaryContactName:"",primaryContactRole:"",phone:"",email:"",notes:""});
+ const [title,setTitle]=useState("");
+ const [instrumentType,setInstrumentType]=useState<MandateInstrumentType>("CONSULTING_SERVICES");
+ const [instrumentReference,setInstrumentReference]=useState("");
+ const [objective,setObjective]=useState("");
+ const [effectiveFrom,setEffectiveFrom]=useState(new Date().toISOString().slice(0,10));
+ const [effectiveTo,setEffectiveTo]=useState("");
+ const [selectedProjects,setSelectedProjects]=useState<string[]>([]);
+ const [selectedServices,setSelectedServices]=useState<MandateService[]>(["MARKET_RESEARCH","SITE_SCREENING","TECHNICAL_FEASIBILITY","FINANCIAL_FEASIBILITY"]);
+ const [scopeDescription,setScopeDescription]=useState("");
+ const [deliverables,setDeliverables]=useState("");
+ const [acceptanceCriteria,setAcceptanceCriteria]=useState("");
+ const [excludedServices,setExcludedServices]=useState("");
+
+ async function refresh(){
+  const [companies,ms,ps]=await Promise.all([allPrincipalCompanies(),allMandates(),allProjects()]);
+  const primary=companies[0]??null;
+  setCompany(primary);
+  setMandates(ms.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));
+  setProjects(ps);
+  if(primary)setCompanyForm({legalName:primary.legalName,registrationNumber:primary.registrationNumber??"",nationalId:primary.nationalId??"",address:primary.address,primaryContactName:primary.primaryContactName??"",primaryContactRole:primary.primaryContactRole??"",phone:primary.phone??"",email:primary.email??"",notes:primary.notes});
+ }
+ useEffect(()=>{void refresh().catch(e=>setMessage("بارگذاری مأموریت ناموفق بود: "+String(e)));},[]);
+
+ async function saveCompany(e:FormEvent){
+  e.preventDefault();if(!companyForm.legalName.trim())return;
+  const now=new Date().toISOString();
+  const value:PrincipalCompany={id:company?.id??crypto.randomUUID(),legalName:companyForm.legalName.trim(),jurisdiction:"IR",registrationNumber:companyForm.registrationNumber.trim()||undefined,nationalId:companyForm.nationalId.trim()||undefined,address:companyForm.address.trim(),primaryContactName:companyForm.primaryContactName.trim()||undefined,primaryContactRole:companyForm.primaryContactRole.trim()||undefined,phone:companyForm.phone.trim()||undefined,email:companyForm.email.trim()||undefined,notes:companyForm.notes.trim(),createdAt:company?.createdAt??now,updatedAt:now};
+  setBusy(true);try{await putPrincipalCompany(value);await refresh();setMessage("پرونده شرکت اصلی در پایگاه محلی ذخیره شد.");}catch(err){setMessage("ذخیره شرکت اصلی ناموفق بود: "+String(err));}finally{setBusy(false);}
+ }
+ function toggleProject(id:string){setSelectedProjects(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
+ function toggleService(id:MandateService){setSelectedServices(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);}
+ async function saveMandate(e:FormEvent){
+  e.preventDefault();
+  if(!company){setMessage("ابتدا شرکت اصلی را ثبت کنید.");return;}
+  if(!selectedProjects.length||!selectedServices.length||!scopeDescription.trim()||!deliverables.trim()||!acceptanceCriteria.trim()){setMessage("پروژه‌ها، خدمات، شرح دامنه، خروجی‌ها و معیار پذیرش را کامل کنید.");return;}
+  const now=new Date().toISOString(),id=crypto.randomUUID();
+  const value:Mandate={id,principalCompanyId:company.id,title:title.trim(),instrumentType,instrumentReference:instrumentReference.trim()||undefined,objective:objective.trim(),status:"DRAFT",effectiveFrom:new Date(effectiveFrom+"T00:00:00.000Z").toISOString(),effectiveTo:effectiveTo?new Date(effectiveTo+"T23:59:59.999Z").toISOString():undefined,revision:1,projectIds:selectedProjects,scopeItems:selectedServices.map(service=>({service,included:true,description:scopeDescription.trim(),deliverable:deliverables.trim(),acceptanceCriteria:acceptanceCriteria.trim()})),excludedServices:excludedServices.split("\n").map(x=>x.trim()).filter(Boolean),reservedDecisions:reserved,authorityGrants:[],statusHistory:[],createdAt:now,updatedAt:now};
+  setBusy(true);try{await putMandate(value);await refresh();setTitle("");setObjective("");setInstrumentReference("");setScopeDescription("");setDeliverables("");setAcceptanceCriteria("");setExcludedServices("");setMessage("پیش‌نویس مأموریت ثبت شد؛ هنوز تصویب یا منعقد نشده است.");}catch(err){setMessage("ثبت مأموریت ناموفق بود: "+String(err));}finally{setBusy(false);}
+ }
+ async function submitForReview(m:Mandate){setBusy(true);try{await transitionMandateStatus(m.id,"UNDER_REVIEW");await refresh();setMessage("پیش‌نویس برای بررسی ارسال شد؛ این وضعیت به معنی تصویب یا اعطای اختیار نیست.");}catch(err){setMessage("تغییر وضعیت ناموفق بود: "+String(err));}finally{setBusy(false);}}
+ return <section className="panel mandate-panel">
+  <div className="heading"><div><span className="eyebrow">PRINCIPAL COMPANY & MANDATE</span><h2>شرکت اصلی و مأموریت تفویض‌شده</h2></div><span className="step">{mandates.length.toLocaleString("fa-IR")} مأموریت</span></div>
+  <div className="mandate-grid">
+   <form onSubmit={saveCompany}>
+    <h3>پرونده شرکت اصلی</h3>
+    <label>نام حقوقی شرکت *<input required value={companyForm.legalName} onChange={e=>setCompanyForm({...companyForm,legalName:e.target.value})}/></label>
+    <div className="form-grid">
+     <label>شماره ثبت<input value={companyForm.registrationNumber} onChange={e=>setCompanyForm({...companyForm,registrationNumber:e.target.value})}/></label>
+     <label>شناسه ملی<input value={companyForm.nationalId} onChange={e=>setCompanyForm({...companyForm,nationalId:e.target.value})}/></label>
+    </div>
+    <label>نشانی ثبت‌شده<input value={companyForm.address} onChange={e=>setCompanyForm({...companyForm,address:e.target.value})}/></label>
+    <div className="form-grid">
+     <label>نماینده/رابط شرکت<input value={companyForm.primaryContactName} onChange={e=>setCompanyForm({...companyForm,primaryContactName:e.target.value})}/></label>
+     <label>سمت<input value={companyForm.primaryContactRole} onChange={e=>setCompanyForm({...companyForm,primaryContactRole:e.target.value})}/></label>
+     <label>تلفن<input value={companyForm.phone} onChange={e=>setCompanyForm({...companyForm,phone:e.target.value})}/></label>
+     <label>ایمیل<input type="email" value={companyForm.email} onChange={e=>setCompanyForm({...companyForm,email:e.target.value})}/></label>
+    </div>
+    <label>یادداشت و مستندات بررسی‌شده<textarea rows={2} value={companyForm.notes} onChange={e=>setCompanyForm({...companyForm,notes:e.target.value})}/></label>
+    <div className="actions"><button className="primary" disabled={busy}>{company?"به‌روزرسانی شرکت اصلی":"ثبت شرکت اصلی"}</button></div>
+    {company&&<p className="note">شرکت اصلی فعال: {company.legalName}. اشخاص و سازمان‌های دیگر در نقش طرف پروژه ثبت می‌شوند، نه مشتریان مستقل.</p>}
+   </form>
+   <form onSubmit={saveMandate}>
+    <h3>تعریف مأموریت جدید</h3>
+    <label>عنوان مأموریت *<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثلاً توسعه و مدیریت سبد نیروگاه‌های خورشیدی"/></label>
+    <label>نوع سند مبنا<select value={instrumentType} onChange={e=>setInstrumentType(e.target.value as MandateInstrumentType)}>{Object.entries(instrumentLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <label>شماره/شناسه سند مبنا<input value={instrumentReference} onChange={e=>setInstrumentReference(e.target.value)} placeholder="در صورت وجود"/></label>
+    <label>هدف مأموریت<textarea required rows={2} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
+    <div className="form-grid">
+     <label>شروع اعتبار *<input required type="date" value={effectiveFrom} onChange={e=>setEffectiveFrom(e.target.value)}/></label>
+     <label>پایان اعتبار<input type="date" value={effectiveTo} onChange={e=>setEffectiveTo(e.target.value)}/></label>
+    </div>
+    <div><b className="field-title">پروژه‌های تحت پوشش *</b>{projects.length===0?<p className="note">ابتدا یک پروژه ثبت کنید.</p>:<div className="check-list">{projects.map(p=><label className="check-row" key={p.id}><input type="checkbox" checked={selectedProjects.includes(p.id)} onChange={()=>toggleProject(p.id)}/><span>{p.title}</span></label>)}</div>}</div>
+    <div><b className="field-title">خدمات مشمول مأموریت *</b><div className="check-list">{mandateServices.map(s=><label className="check-row" key={s}><input type="checkbox" checked={selectedServices.includes(s)} onChange={()=>toggleService(s)}/><span>{serviceLabels[s]}</span></label>)}</div></div>
+    <label>شرح دامنه خدمات *<textarea required rows={3} value={scopeDescription} onChange={e=>setScopeDescription(e.target.value)}/></label>
+    <label>خروجی‌ها و تحویل‌دادنی‌ها *<textarea required rows={2} value={deliverables} onChange={e=>setDeliverables(e.target.value)}/></label>
+    <label>معیارهای پذیرش *<textarea required rows={2} value={acceptanceCriteria} onChange={e=>setAcceptanceCriteria(e.target.value)}/></label>
+    <label>خدمات خارج از دامنه<textarea rows={2} value={excludedServices} onChange={e=>setExcludedServices(e.target.value)} placeholder="هر مورد در یک سطر"/></label>
+    <div className="note">تصمیم‌های محفوظ شرکت اصلی شامل سرمایه‌گذاری، زمین، PPA، تأمین مالی، CAPEX، انتخاب EPC و پذیرش نهایی است؛ مگر آنکه اختیار جداگانه و مستند اعطا شود.</div>
+    <button className="primary" disabled={busy||!company||!projects.length}>ثبت پیش‌نویس مأموریت</button>
+   </form>
+  </div>
+  <div className="mandate-list"><h3>مأموریت‌های ثبت‌شده</h3>{mandates.length===0?<p className="empty">هنوز مأموریتی ثبت نشده است.</p>:mandates.map(m=><div className="crm-row" key={m.id}><div><b>{m.title}</b><small>{instrumentLabels[m.instrumentType]} · {m.projectIds.length.toLocaleString("fa-IR")} پروژه · نسخه {m.revision}</small><small>{statusLabels[m.status]} · {m.effectiveFrom.slice(0,10)}</small><small>{m.authorityGrants.length?"اختیارات صریح ثبت‌شده: "+m.authorityGrants.length:"هیچ اختیار بیرونی ثبت نشده است"}</small></div>{m.status==="DRAFT"&&<button className="text-button" disabled={busy} onClick={()=>void submitForReview(m)}>ارسال برای بررسی</button>}</div>)}</div>
+  <p className="note mandate-warning">ثبت مأموریت به معنی تصویب یا انعقاد قرارداد نیست. هیچ اختیار امضا، تعهد مالی، دریافت وجه، نمایندگی نزد مراجع یا تعیین پیمانکار فرعی به‌صورت پیش‌فرض اعطا نمی‌شود.</p>
+  <p className="mandate-status">{message}</p>
+ </section>;
+}
