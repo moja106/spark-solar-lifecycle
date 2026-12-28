@@ -148,6 +148,14 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "convertedProjectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "convertedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
         "notes": {
           "type": "string"
         },
@@ -282,7 +290,7 @@
         "discountRate": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "exclusiveMaximum": 1
         },
         "projectLifeYears": {
           "type": "integer",
