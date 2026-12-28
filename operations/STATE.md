@@ -277,3 +277,35 @@ The new charter, research plan, requirements extension and domain model are rese
 - Corrective change removed the unused import in commit `1421007d463fc1b51841b499fce94dfe581d639d`.
 - Additional validation hardening was committed in `a24b9f98f23af04e220ab6e74e5bebcb6232439e`, `a70ecb761e96797a1e6311d92966aeb7072cbe11` and `d49270d8a199d9ee33b000e80d3518d3112be1de`: client email format and paired latitude/longitude checks with tests.
 - The failed run predates those corrective commits. A successful CI run for the current PR head has not yet been observed; build status remains NOT VERIFIED. Do not merge or claim build success on the basis of the earlier run.
+
+
+## Verified continuation checkpoint — 2026-12-28
+
+### Governance recovery
+- GAOE repository main revision re-read: `c14dbe4c6b8aee92c8bba1dfe103b7a0a1864c1f`.
+- GAOE README and applicable architecture master, AI integration/security and implementation/validation blueprint were inspected at that revision.
+- GAOE architecture is explicitly marked `RESEARCHED / SELECTED BASELINE — NOT DEPLOYED`; it is not represented as a deployed runtime.
+- Applied controls: GitHub repository/Issues as system of record, least privilege, human approval for destructive/publishing/administrative actions, evidence and audit fields, and separation of implemented/tested/verified/owner-accepted states.
+- GAOE manifest validation workflow exists in its repository; permission-denial, revocation and independent backup/restore acceptance remain unverified in GAOE itself.
+
+### SPARK repository and CI correction
+- Canonical main HEAD: `a8a74998d17cd0710ddf22c78c813214bd5d2133`.
+- Consultant feature branch HEAD before this continuation: `ede065f8f3e666d2bd7ad46a13b2af8df59c4765`.
+- PR #4 remains OPEN, base `main`, head `feat/consultant-vertical-slice`, not merged.
+- GitHub Actions run `52258847518` completed SUCCESS on the exact feature HEAD `ede065f8f3e666d2bd7ad46a13b2af8df59c4765`. This supersedes the older PR/state text claiming no successful run existed. The workflow verifies the configured Web CI commands only; it is not browser E2E, offline, Android or product acceptance evidence.
+
+### New financial calculation increment
+- Added `web/src/financial.ts` — deterministic screening calculations for annual revenue, annual net cash flow, annual cash-flow series, NPV, IRR, simple payback and discounted payback.
+- Added `web/src/financial.test.ts` — mathematical reference-case, payback distinction, non-recovery and invalid-input tests.
+- Exact commits:
+  - Engine: `0aad86fe77963bbf09f7f6b1683b50ad3a1db06f`.
+  - Tests: `478266fe571a3e5ad27bb28e3119d987b0cc73a5`.
+- The model is deliberately constant-price and illustrative. It excludes tax, debt/financing fees, inflation/escalation, degradation, replacements, residual value and working capital. It must not be used as a bankability assessment.
+- No Iranian tariff or generation assumptions are embedded. Inputs require independent sourcing, date and applicability evidence.
+- At this checkpoint, these new tests are committed but their CI result is not yet observed. Do not mark the engine TESTED or VERIFIED until a successful run on the new exact head is recorded.
+
+### Current state and next work
+- Client/opportunity creation and persistence exist in Web; editing and opportunity-to-project conversion remain incomplete.
+- Site, regulatory checklist and report entities have contracts/persistence but no complete UI workflows.
+- Financial calculation engine is IMPLEMENTED; tests are committed, pending CI.
+- Full-workspace backup/restore, browser E2E/offline verification, Android/Room, cross-platform conformance, R01–R11 research completion and owner acceptance remain open.
