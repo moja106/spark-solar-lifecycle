@@ -4,13 +4,14 @@ import { allProjects, putProject, putProjects } from "./database";
 import { checksum, stages, validBackup } from "./domain";
 import type { Project, Stage, Backup } from "./domain";
 import {
-  allClients, allOpportunities, putClient, putOpportunity,
+  allClients, allOpportunities, allSites, putClient, putOpportunity, putSite,
   transitionOpportunityStatus, convertOpportunityToProject
 } from "./consulting-database";
 import {
   canTransitionOpportunityStatus
 } from "./consulting";
-import type { Client, ClientKind, Opportunity, OpportunityStatus } from "./consulting";
+import { validSite } from "./consulting";
+import type { Client, ClientKind, Opportunity, OpportunityStatus, Site } from "./consulting";
 
 const labels: Record<Stage, string> = {
   OPPORTUNITY: "فرصت و تعریف پروژه",
@@ -44,11 +45,16 @@ const opportunityStatusLabels: Record<OpportunityStatus, string> = {
   WON: "پذیرفته‌شده", LOST: "از دست‌رفته", ON_HOLD: "متوقف موقت"
 };
 const blankProject = { title: "", locationNote: "", capacity: "", technology: "PV", stage: "OPPORTUNITY" as Stage };
+const blankSite = { projectId: "", title: "", province: "", city: "", address: "", latitude: "", longitude: "", areaHectares: "", landStatus: "UNKNOWN" as Site["landStatus"], notes: "" };
+const landStatusLabels: Record<Site["landStatus"], string> = { UNKNOWN: "نامشخص", OWNED: "مالکیت", LEASED: "اجاره", NEGOTIATING: "در حال مذاکره" };
 
 export default function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [sites, setSites] = useState<Site[]>([]);
+  const [siteForm, setSiteForm] = useState(blankSite);
+  const [editingSite, setEditingSite] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientKind, setClientKind] = useState<ClientKind>("INVESTOR");
   const [clientPhone, setClientPhone] = useState("");
@@ -70,10 +76,11 @@ export default function App() {
 
   async function refresh() {
     try {
-      const [ps, cs, os] = await Promise.all([allProjects(), allClients(), allOpportunities()]);
+      const [ps, cs, os, ss] = await Promise.all([allProjects(), allClients(), allOpportunities(), allSites()]);
       setProjects(ps);
       setClients(cs);
       setOpportunities(os);
+      setSites(ss);
       if (!selectedClient && cs[0]) setSelectedClient(cs[0].id);
       setStatus("داده‌ها از پایگاه محلی خوانده شدند.");
     } catch (error) {
@@ -240,6 +247,78 @@ export default function App() {
     }
   }
 
+  function resetSiteForm() {
+    setEditingSite(null);
+    setSiteForm(blankSite);
+  }
+
+  async function saveSite(event: FormEvent) {
+    event.preventDefault();
+    if (!projects.some(project => project.id === siteForm.projectId)) {
+      setStatus("برای ثبت محل، ابتدا یک پروژه معتبر انتخاب کنید.");
+      return;
+    }
+    const latitude = siteForm.latitude.trim() === "" ? undefined : Number(siteForm.latitude);
+    const longitude = siteForm.longitude.trim() === "" ? undefined : Number(siteForm.longitude);
+    const areaHectares = siteForm.areaHectares.trim() === "" ? undefined : Number(siteForm.areaHectares);
+    if ((latitude === undefined) !== (longitude === undefined)) {
+      setStatus("عرض و طول جغرافیایی باید با هم ثبت شوند.");
+      return;
+    }
+    if (areaHectares !== undefined && (!Number.isFinite(areaHectares) || areaHectares <= 0)) {
+      setStatus("مساحت باید عددی بزرگ‌تر از صفر و بر حسب هکتار باشد.");
+      return;
+    }
+    const old = sites.find(site => site.id === editingSite);
+    const now = new Date().toISOString();
+    const site: Site = {
+      id: old?.id ?? crypto.randomUUID(),
+      projectId: siteForm.projectId,
+      title: siteForm.title.trim(),
+      province: siteForm.province.trim(),
+      city: siteForm.city.trim(),
+      address: siteForm.address.trim(),
+      latitude,
+      longitude,
+      areaHectares,
+      landStatus: siteForm.landStatus,
+      notes: siteForm.notes.trim(),
+      createdAt: old?.createdAt ?? now,
+      updatedAt: now
+    };
+    if (!site.title || !site.province || !site.city || !validSite(site)) {
+      setStatus("عنوان محل، استان، شهر و سایر فیلدهای معتبر الزامی‌اند.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await putSite(site);
+      resetSiteForm();
+      await refresh();
+      setStatus(old ? "اطلاعات محل به‌روزرسانی شد." : "محل جدید به پروژه متصل و ذخیره شد.");
+    } catch (error) {
+      setStatus("ذخیره محل ناموفق: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editSite(site: Site) {
+    setEditingSite(site.id);
+    setSiteForm({
+      projectId: site.projectId,
+      title: site.title,
+      province: site.province,
+      city: site.city,
+      address: site.address,
+      latitude: site.latitude?.toString() ?? "",
+      longitude: site.longitude?.toString() ?? "",
+      areaHectares: site.areaHectares?.toString() ?? "",
+      landStatus: site.landStatus,
+      notes: site.notes
+    });
+  }
+
   async function submitProject(event: FormEvent) {
     event.preventDefault();
     if (!form.title.trim()) {
@@ -401,6 +480,38 @@ export default function App() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="panel site-panel">
+        <div className="heading"><div><span className="eyebrow">PROJECT SITES</span><h2>محل‌ها و ارزیابی اولیه <small>{sites.length.toLocaleString("fa-IR")} محل</small></h2></div></div>
+        <div className="crm-grid">
+          <form onSubmit={saveSite}>
+            <h3>{editingSite ? "ویرایش محل" : "ثبت محل جدید"}</h3>
+            <label>پروژه مرتبط<select required value={siteForm.projectId} onChange={event => setSiteForm({ ...siteForm, projectId: event.target.value })}><option value="">انتخاب پروژه</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
+            <label>عنوان محل<input required value={siteForm.title} onChange={event => setSiteForm({ ...siteForm, title: event.target.value })} placeholder="نام یا شناسه محل"/></label>
+            <div className="form-grid">
+              <label>استان<input required value={siteForm.province} onChange={event => setSiteForm({ ...siteForm, province: event.target.value })}/></label>
+              <label>شهر<input required value={siteForm.city} onChange={event => setSiteForm({ ...siteForm, city: event.target.value })}/></label>
+              <label>عرض جغرافیایی<input inputMode="decimal" value={siteForm.latitude} onChange={event => setSiteForm({ ...siteForm, latitude: event.target.value })} placeholder="اختیاری"/></label>
+              <label>طول جغرافیایی<input inputMode="decimal" value={siteForm.longitude} onChange={event => setSiteForm({ ...siteForm, longitude: event.target.value })} placeholder="اختیاری"/></label>
+              <label>مساحت زمین (هکتار)<input inputMode="decimal" value={siteForm.areaHectares} onChange={event => setSiteForm({ ...siteForm, areaHectares: event.target.value })} placeholder="اختیاری"/></label>
+              <label>وضعیت زمین<select value={siteForm.landStatus} onChange={event => setSiteForm({ ...siteForm, landStatus: event.target.value as Site["landStatus"] })}>{Object.entries(landStatusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            </div>
+            <label>نشانی<input value={siteForm.address} onChange={event => setSiteForm({ ...siteForm, address: event.target.value })}/></label>
+            <label>یادداشت و محدودیت‌های بررسی‌شده<textarea rows={2} value={siteForm.notes} onChange={event => setSiteForm({ ...siteForm, notes: event.target.value })}/></label>
+            <p className="note">ثبت مختصات یا نزدیکی به شبکه، اثبات مالکیت زمین، ظرفیت اتصال، مجوز محیط‌زیست یا تأیید فنی نیست.</p>
+            <div className="actions"><button className="primary" disabled={busy || !projects.length}>{editingSite ? "ذخیره محل" : "ثبت محل"}</button>{editingSite && <button type="button" className="quiet" onClick={resetSiteForm}>انصراف</button>}</div>
+          </form>
+          <div className="crm-list">
+            <h3>محل‌های ثبت‌شده</h3>
+            {sites.length === 0 ? <p className="empty">هنوز محلی ثبت نشده است.</p> : sites.map(site => (
+              <div className="crm-row" key={site.id}>
+                <div><b>{site.title}</b><small>{projects.find(project => project.id === site.projectId)?.title ?? "پروژه ناموجود"} · {site.province}، {site.city}</small><small>{landStatusLabels[site.landStatus]}{site.areaHectares ? " · " + site.areaHectares.toLocaleString("fa-IR") + " هکتار" : ""}{site.latitude !== undefined && site.longitude !== undefined ? " · " + site.latitude + ", " + site.longitude : ""}</small></div>
+                <button className="text-button" disabled={busy} onClick={() => editSite(site)}>ویرایش</button>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
