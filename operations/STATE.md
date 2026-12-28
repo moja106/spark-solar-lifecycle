@@ -309,3 +309,40 @@ The new charter, research plan, requirements extension and domain model are rese
 - Site, regulatory checklist and report entities have contracts/persistence but no complete UI workflows.
 - Financial calculation engine is IMPLEMENTED; tests are committed, pending CI.
 - Full-workspace backup/restore, browser E2E/offline verification, Android/Room, cross-platform conformance, R01–R11 research completion and owner acceptance remain open.
+
+
+## SPARK-EXEC-003 — CI root-cause correction and domain validation — 2026-12-28
+
+### GAOE revalidation
+- Re-read GAOE `main` and the architecture master, AI integration/security and implementation/validation blueprint.
+- Current GAOE main SHA reconfirmed: `c14dbe4c6b8aee92c8bba1dfe103b7a0a1864c1f`.
+- GAOE remains `RESEARCHED / SELECTED BASELINE — NOT DEPLOYED`; no deployed GAOE runtime or complete permission-denial/revocation/independent-backup acceptance is claimed.
+- Applied controls remain repository-centric records, scoped connector use, least privilege, human approval for consequential actions, and evidence-backed separation of implementation, testing, verification and owner acceptance.
+
+### Exact CI failure diagnosis
+- Retrieved complete job logs for runs `52259663745` and `52259689221`.
+- Both runs installed dependencies successfully and failed in `npm test`; production build was skipped.
+- Both logs identify the same failing assertion in `web/src/financial.test.ts:33`: expected `irr` to be `null`, received `-0.8948750780263148`.
+- This is a test expectation defect for the tested conventional cash-flow sequence, not evidence that the negative IRR is invalid. The project fails to recover CAPEX within its life, so both payback measures are null; nevertheless, the cash-flow series has a valid negative IRR.
+- The second domain inconsistency was confirmed: `validScenario` accepted discount rate `1`, while `calculateFinancialScenario` correctly requires `0 <= rate < 1`.
+
+### Corrective implementation committed
+- `web/src/financial.test.ts`: replaced the incorrect null-IRR assertion with a negative-IRR reference assertion; added a separate case where no positive cash flow exists and IRR is null.
+  - Commit: `3190934d7357b73384cb2a1e508f3a858795f61a`.
+- `web/src/consulting.ts`: discount-rate validator now requires a finite number in `[0, 1)`.
+  - Commit: `15733ab7da5e06a118773c76403c89178f4a78e3`.
+- `web/src/consulting.test.ts`: added rejection coverage for boundary value `1` and `NaN`.
+  - Commit: `7105fde450759528c8c02e2bf8d1ce43683827bd`.
+
+### Verification state
+- The corrective files were committed to `feat/consultant-vertical-slice`.
+- These changes have not yet been marked TESTED or VERIFIED. A GitHub Actions run against the exact final commit is required; no local build/test execution is claimed in this checkpoint.
+- PR #4 remains open and unmerged.
+- Main remains unchanged by this continuation.
+
+### Remaining immediate work
+1. Observe CI for the corrected feature head; retrieve logs if any step fails.
+2. Run/verify production build after tests pass.
+3. Review financial solver behavior for multiple sign changes, no-root cases, non-finite intermediate values and root ambiguity; do not silently select a root.
+4. Reconcile this operational record with the PR body and canonical Issue #1.
+5. Continue the integrated client/opportunity/project/site workflow only after the engineering baseline is green.
