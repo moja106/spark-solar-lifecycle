@@ -172,6 +172,7 @@ export default function App() {
       targetCapacityMWp: capacity,
       convertedProjectId: old?.convertedProjectId,
       convertedAt: old?.convertedAt,
+      statusHistory: old?.statusHistory,
       notes: opportunityNotes.trim(),
       createdAt: old?.createdAt ?? now,
       updatedAt: now
