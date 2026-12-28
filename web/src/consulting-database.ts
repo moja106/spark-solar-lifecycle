@@ -1,5 +1,5 @@
 import type { Client, Opportunity, OpportunityStatus, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport, PrincipalCompany, Mandate, MandateStatus } from "./consulting";
-import { canTransitionOpportunityStatus, validOpportunity, validPrincipalCompany, validMandate, validateMandateRelations, canTransitionMandateStatus } from "./consulting";
+import { canTransitionOpportunityStatus, validOpportunity, validPrincipalCompany, validMandate, validateMandateRelations, canTransitionMandateStatus, hasVerifiedSignatory } from "./consulting";
 import type { Project, BackupV2 } from "./domain";
 import { validProject, validBackup } from "./domain";
 
@@ -137,7 +137,7 @@ export async function putMandate(value:Mandate):Promise<void> {
    const companyReq=tx.objectStore("principalCompanies").getAll();
    const projectReq=tx.objectStore("projects").getAll();
    let companyReady=false,projectsReady=false,companies:PrincipalCompany[]=[],projects:Project[]=[];
-   const validate=()=>{if(!companyReady||!projectsReady)return;const errors=validateMandateRelations(value,new Set(companies.map(x=>x.id)),new Set(projects.map(x=>x.id)));if(errors.length){try{tx.abort();}catch{};return;}tx.objectStore("mandates").put(value);};
+   const validate=()=>{if(!companyReady||!projectsReady)return;const company=companies.find(x=>x.id===value.principalCompanyId);const errors=validateMandateRelations(value,new Set(companies.map(x=>x.id)),new Set(projects.map(x=>x.id)));if(errors.length||(["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(value.status)&&(!company||!hasVerifiedSignatory(company)))){try{tx.abort();}catch{};return;}tx.objectStore("mandates").put(value);};
    companyReq.onsuccess=()=>{companies=companyReq.result as PrincipalCompany[];companyReady=true;validate();};
    projectReq.onsuccess=()=>{projects=projectReq.result as Project[];projectsReady=true;validate();};
    companyReq.onerror=()=>{try{tx.abort();}catch{};};
@@ -153,14 +153,19 @@ export async function transitionMandateStatus(id:string,next:MandateStatus,now=n
  const db=await open();
  try {
   return await new Promise<Mandate>((resolve,reject)=>{
-   const tx=db.transaction("mandates","readwrite"),store=tx.objectStore("mandates");
-   let updated:Mandate|undefined,failure:Error|undefined;
+   const tx=db.transaction(["mandates","principalCompanies"],"readwrite"),store=tx.objectStore("mandates");
+   let updated:Mandate|undefined,failure:Error|undefined,current:Mandate|undefined;
    const req=store.get(id);
    req.onsuccess=()=>{
-    const current=req.result as Mandate|undefined;
+    current=req.result as Mandate|undefined;
     if(!current){failure=new Error("Mandate not found: "+id);tx.abort();return;}
     if(!validMandate(current)){failure=new Error("Stored mandate record is invalid.");tx.abort();return;}
     if(!canTransitionMandateStatus(current.status,next)){failure=new Error("Invalid mandate transition: "+current.status+" -> "+next);tx.abort();return;}
+    if(["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(next)){const companyReq=tx.objectStore("principalCompanies").get(current.principalCompanyId);companyReq.onsuccess=()=>{const company=companyReq.result as PrincipalCompany|undefined;if(!company||!hasVerifiedSignatory(company,now)){failure=new Error("Current verified company signatory evidence is required before this transition.");tx.abort();return;}continueTransition();};companyReq.onerror=()=>{failure=new Error("Could not verify company signatory evidence.");tx.abort();return;};return;}
+    continueTransition();
+   };
+   const continueTransition=()=>{
+    if(!current){failure=new Error("Mandate not found.");tx.abort();return;}
     if(["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(next)&&(!current.approvalEvidenceRef||!current.approvedAt)){failure=new Error("Company approval evidence is required before this transition.");tx.abort();return;}
     if(["EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(next)&&(!current.executedEvidenceRef||!current.executedAt)){failure=new Error("Executed governing-instrument evidence is required before this transition.");tx.abort();return;}
     updated={...current,status:next,statusHistory:[...current.statusHistory,{from:current.status,to:next,at:now}],updatedAt:now};

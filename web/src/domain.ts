@@ -1,4 +1,4 @@
-import { validClient, validOpportunity, validSite, validScenario, validPrincipalCompany, validMandate, validateWorkspaceRelations, validateMandateRelations } from "./consulting";
+import { validClient, validOpportunity, validSite, validScenario, validPrincipalCompany, validMandate, validateWorkspaceRelations, validateMandateRelations, hasVerifiedSignatory } from "./consulting";
 import type { Client, Opportunity, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport, PrincipalCompany, Mandate } from "./consulting";
 export const stages=["OPPORTUNITY","RESOURCE_ASSESSMENT","REGIONAL_SCREENING","SITE_DUE_DILIGENCE","GRID_FEASIBILITY","TECHNICAL_FEASIBILITY","LEGAL_PERMITS","FINANCIAL_FEASIBILITY","PROCUREMENT_EPC","CONSTRUCTION","COMMISSIONING","OPERATIONS_MAINTENANCE","REPOWERING","DECOMMISSIONING"] as const;
 export type Stage=typeof stages[number];
@@ -24,6 +24,7 @@ export function validBackup(v:unknown):v is Backup{
  const workspaceErrors=validateWorkspaceRelations({clients,opportunities,sites,scenarios,checklists,reports},new Set(projects.map(p=>p.id)));
  if(workspaceErrors.length)return false;
  const companyIds=new Set(companies.map(x=>x.id)),projectIds=new Set(projects.map(x=>x.id));
- return mandates.every(m=>validateMandateRelations(m,companyIds,projectIds).length===0);
+ const companyById=new Map(companies.map(c=>[c.id,c]));
+ return mandates.every(m=>validateMandateRelations(m,companyIds,projectIds).length===0&&(!["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(m.status)||hasVerifiedSignatory(companyById.get(m.principalCompanyId)!,b.exportedAt as string)));
 }
 export async function checksum(s:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}

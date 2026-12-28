@@ -1,5 +1,5 @@
 import{describe,expect,it}from"vitest";
-import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario,type PrincipalCompany,type Mandate,validPrincipalCompany,validMandate,canTransitionMandateStatus,validateMandateRelations}from"./consulting";
+import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario,type PrincipalCompany,type Mandate,validPrincipalCompany,validMandate,canTransitionMandateStatus,validateMandateRelations,hasVerifiedSignatory}from"./consulting";
 const now="2026-12-28T00:00:00.000Z";
 const client:Client={id:"c1",kind:"INVESTOR",name:"Investor A",notes:"",createdAt:now,updatedAt:now};
 const opportunity:Opportunity={id:"o1",clientId:"c1",title:"Solar investment",kind:"INVESTMENT",status:"NEW",notes:"",createdAt:now,updatedAt:now};
@@ -26,4 +26,14 @@ describe("principal-company mandate domain",()=>{
  it("does not grant external authority by default",()=>{expect(mandate.authorityGrants).toEqual([]);expect(validMandate({...mandate,authorityGrants:[{id:"g1",action:"SIGN_CONTRACT",scopeDescription:"All contracts",projectIds:["p1"],validFrom:now,evidenceReference:"",grantorAuthorityEvidenceRef:"",status:"ACTIVE"}]})).toBe(false)});
  it("requires approval and execution evidence for approved or active mandates",()=>{expect(validMandate({...mandate,status:"APPROVED"})).toBe(false);expect(validMandate({...mandate,status:"EXECUTED",approvalEvidenceRef:"doc-approval",approvedAt:now})).toBe(false);expect(validMandate({...mandate,status:"ACTIVE",approvalEvidenceRef:"doc-approval",approvedAt:now,executedEvidenceRef:"signed-contract",executedAt:now})).toBe(true)});
  it("enforces the mandate lifecycle and prevents terminal-state reopening",()=>{expect(canTransitionMandateStatus("DRAFT","UNDER_REVIEW")).toBe(true);expect(canTransitionMandateStatus("UNDER_REVIEW","APPROVED")).toBe(true);expect(canTransitionMandateStatus("DRAFT","ACTIVE")).toBe(false);expect(canTransitionMandateStatus("TERMINATED","ACTIVE")).toBe(false)});
+});
+
+describe("corporate signatory evidence",()=>{
+ const baseCompany:PrincipalCompany={id:"principal-1",legalName:"Principal Co.",jurisdiction:"IR",address:"Tehran",notes:"",createdAt:now,updatedAt:now};
+ const evidence={id:"ev-1",kind:"OFFICIAL_GAZETTE_NOTICE" as const,reference:"Official Gazette notice 123",issuer:"Official Gazette",verificationStatus:"VERIFIED" as const,reviewer:"Reviewer",reviewedAt:now,notes:"Checked against primary source"};
+ const signatory={id:"s-1",name:"Authorized Director",position:"Managing Director",signatureMode:"SOLE" as const,requiredCoSignatories:[],authorityScope:"Approve consulting mandate",validFrom:now,evidenceIds:["ev-1"],verificationStatus:"VERIFIED" as const,reviewer:"Reviewer",reviewedAt:now,notes:""};
+ it("does not treat a primary contact as a verified signatory",()=>expect(hasVerifiedSignatory(baseCompany,now)).toBe(false));
+ it("requires verified evidence and reviewer provenance for VERIFIED status",()=>{expect(validPrincipalCompany({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,verificationStatus:"UNVERIFIED"}]})).toBe(false);expect(validPrincipalCompany({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[evidence]})).toBe(true);});
+ it("rejects expired or revoked evidence for current authority",()=>{expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,effectiveTo:"2025-01-01T00:00:00.000Z"}]},now)).toBe(false);expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,verificationStatus:"REVOKED"}]},now)).toBe(false);});
+ it("keeps an unverified signatory record non-authorizing",()=>expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[{...signatory,verificationStatus:"UNVERIFIED"}],corporateAuthorityEvidence:[{...evidence,verificationStatus:"UNVERIFIED"}]},now)).toBe(false));
 });

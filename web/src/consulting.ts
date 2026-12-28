@@ -16,7 +16,12 @@ export type MandateStatus = "DRAFT" | "UNDER_REVIEW" | "APPROVED" | "EXECUTED" |
 export const mandateServices = ["MARKET_RESEARCH","SITE_SCREENING","TECHNICAL_FEASIBILITY","FINANCIAL_FEASIBILITY","REGULATORY_RESEARCH","PERMIT_COORDINATION","ENGINEERING_COORDINATION","PROCUREMENT_SUPPORT","EPC_COORDINATION","CONSTRUCTION_MONITORING","COMMISSIONING_SUPPORT","ASSET_MANAGEMENT","OPERATIONS_MAINTENANCE","REPOWERING","DECOMMISSIONING"] as const;
 export type MandateService = typeof mandateServices[number];
 export type AuthorityAction = "ANALYSE" | "ADVISE" | "RECOMMEND" | "PREPARE_DOCUMENTS" | "COORDINATE" | "SUBMIT_FOR_PRINCIPAL_APPROVAL" | "APPROVE_TECHNICAL_DELIVERABLE" | "APPROVE_BUDGET" | "COMMIT_EXPENDITURE" | "SIGN_CONTRACT" | "REPRESENT_BEFORE_AUTHORITY" | "RECEIVE_FUNDS" | "APPOINT_SUBAGENT";
-export interface PrincipalCompany { id:string; legalName:string; jurisdiction:"IR"; registrationNumber?:string; nationalId?:string; address:string; primaryContactName?:string; primaryContactRole?:string; phone?:string; email?:string; notes:string; createdAt:ISODateTime; updatedAt:ISODateTime }
+export type IranianCompanyLegalForm = "UNCONFIRMED" | "PUBLIC_JOINT_STOCK" | "PRIVATE_JOINT_STOCK" | "LIMITED_LIABILITY" | "GENERAL_PARTNERSHIP" | "LIMITED_PARTNERSHIP" | "COOPERATIVE" | "OTHER";
+export type CorporateAuthorityEvidenceKind = "ARTICLES_OF_ASSOCIATION" | "ARTICLES_AMENDMENT" | "OFFICIAL_GAZETTE_NOTICE" | "COMPANY_REGISTRATION_EXTRACT" | "BOARD_RESOLUTION" | "SHAREHOLDERS_RESOLUTION" | "MANAGING_DIRECTOR_APPOINTMENT" | "SIGNATORY_AUTHORITY_NOTICE" | "POWER_OF_ATTORNEY" | "OTHER";
+export type AuthorityVerificationStatus = "UNVERIFIED" | "REVIEWED" | "VERIFIED" | "EXPIRED" | "REVOKED";
+export interface CorporateAuthorityEvidence { id:string; kind:CorporateAuthorityEvidenceKind; reference:string; issuer:string; issueDate?:string; effectiveFrom?:string; effectiveTo?:string; sourceUrl?:string; fileHash?:string; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; notes:string }
+export interface AuthorizedSignatory { id:string; name:string; position:string; signatureMode:"SOLE"|"JOINT"|"OTHER"; requiredCoSignatories:string[]; authorityScope:string; amountLimitIRR?:number; validFrom:string; validTo?:string; evidenceIds:string[]; verificationStatus:AuthorityVerificationStatus; reviewer?:string; reviewedAt?:ISODateTime; notes:string }
+export interface PrincipalCompany { id:string; legalName:string; jurisdiction:"IR"; legalForm?:IranianCompanyLegalForm; registrationNumber?:string; nationalId?:string; address:string; primaryContactName?:string; primaryContactRole?:string; phone?:string; email?:string; corporateAuthorityEvidence?:CorporateAuthorityEvidence[]; authorizedSignatories?:AuthorizedSignatory[]; notes:string; createdAt:ISODateTime; updatedAt:ISODateTime }
 export interface MandateScopeItem { service:MandateService; included:boolean; description:string; deliverable:string; acceptanceCriteria:string }
 export interface MandateAuthorityGrant { id:string; action:AuthorityAction; scopeDescription:string; projectIds:string[]; amountLimitIRR?:number; validFrom:string; validTo?:string; evidenceReference:string; grantorAuthorityEvidenceRef:string; status:"ACTIVE"|"SUSPENDED"|"REVOKED" }
 export interface MandateStatusEvent { from:MandateStatus; to:MandateStatus; at:ISODateTime; evidenceReference?:string }
@@ -46,12 +51,39 @@ export function canTransitionOpportunityStatus(from:OpportunityStatus,to:Opportu
 }
 
 
+const legalForms:IranianCompanyLegalForm[]=["UNCONFIRMED","PUBLIC_JOINT_STOCK","PRIVATE_JOINT_STOCK","LIMITED_LIABILITY","GENERAL_PARTNERSHIP","LIMITED_PARTNERSHIP","COOPERATIVE","OTHER"];
+const authorityEvidenceKinds:CorporateAuthorityEvidenceKind[]=["ARTICLES_OF_ASSOCIATION","ARTICLES_AMENDMENT","OFFICIAL_GAZETTE_NOTICE","COMPANY_REGISTRATION_EXTRACT","BOARD_RESOLUTION","SHAREHOLDERS_RESOLUTION","MANAGING_DIRECTOR_APPOINTMENT","SIGNATORY_AUTHORITY_NOTICE","POWER_OF_ATTORNEY","OTHER"];
+const verificationStatuses:AuthorityVerificationStatus[]=["UNVERIFIED","REVIEWED","VERIFIED","EXPIRED","REVOKED"];
+export function validCorporateAuthorityEvidence(v:unknown):v is CorporateAuthorityEvidence {
+ if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
+ return nonempty(x.id)&&authorityEvidenceKinds.includes(x.kind as CorporateAuthorityEvidenceKind)&&nonempty(x.reference)&&nonempty(x.issuer)&&verificationStatuses.includes(x.verificationStatus as AuthorityVerificationStatus)&&typeof x.notes==="string"&&
+ (x.issueDate===undefined||dateOk(x.issueDate))&&(x.effectiveFrom===undefined||dateOk(x.effectiveFrom))&&(x.effectiveTo===undefined||(dateOk(x.effectiveTo)&&(x.effectiveFrom===undefined||Date.parse(String(x.effectiveTo))>=Date.parse(String(x.effectiveFrom)))))&&
+ (x.sourceUrl===undefined||typeof x.sourceUrl==="string")&&(x.fileHash===undefined||typeof x.fileHash==="string")&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&
+ (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)));
+}
+export function validAuthorizedSignatory(v:unknown):v is AuthorizedSignatory {
+ if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
+ return nonempty(x.id)&&nonempty(x.name)&&nonempty(x.position)&&["SOLE","JOINT","OTHER"].includes(String(x.signatureMode))&&Array.isArray(x.requiredCoSignatories)&&x.requiredCoSignatories.every(nonempty)&&nonempty(x.authorityScope)&&dateOk(x.validFrom)&&
+ (x.validTo===undefined||(dateOk(x.validTo)&&Date.parse(String(x.validTo))>=Date.parse(String(x.validFrom))))&&Array.isArray(x.evidenceIds)&&x.evidenceIds.every(nonempty)&&verificationStatuses.includes(x.verificationStatus as AuthorityVerificationStatus)&&typeof x.notes==="string"&&
+ (x.amountLimitIRR===undefined||(typeof x.amountLimitIRR==="number"&&Number.isFinite(x.amountLimitIRR)&&x.amountLimitIRR>=0))&&(x.reviewer===undefined||typeof x.reviewer==="string")&&(x.reviewedAt===undefined||dateOk(x.reviewedAt))&&
+ (x.verificationStatus!=="VERIFIED"||(nonempty(x.reviewer)&&dateOk(x.reviewedAt)&&x.evidenceIds.length>0));
+}
 export function validPrincipalCompany(v:unknown):v is PrincipalCompany {
  if(!v||typeof v!=="object")return false;const x=v as Record<string,unknown>;
- return nonempty(x.id)&&nonempty(x.legalName)&&x.jurisdiction==="IR"&&typeof x.address==="string"&&typeof x.notes==="string"&&dateOk(x.createdAt)&&dateOk(x.updatedAt)
- &&(["registrationNumber","nationalId","primaryContactName","primaryContactRole","phone"].every(k=>x[k]===undefined||typeof x[k]==="string"))
- &&(x.email===undefined||(typeof x.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email)));
+ if(!(nonempty(x.id)&&nonempty(x.legalName)&&x.jurisdiction==="IR"&&typeof x.address==="string"&&typeof x.notes==="string"&&dateOk(x.createdAt)&&dateOk(x.updatedAt)))return false;
+ if(x.legalForm!==undefined&&!legalForms.includes(x.legalForm as IranianCompanyLegalForm))return false;
+ if(!["registrationNumber","nationalId","primaryContactName","primaryContactRole","phone"].every(k=>x[k]===undefined||typeof x[k]==="string"))return false;
+ if(x.email!==undefined&&(typeof x.email!=="string"||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email as string)))return false;
+ const evidence=(x.corporateAuthorityEvidence??[]) as unknown[],signatories=(x.authorizedSignatories??[]) as unknown[];
+ if(!Array.isArray(evidence)||!evidence.every(validCorporateAuthorityEvidence)||!Array.isArray(signatories)||!signatories.every(validAuthorizedSignatory))return false;
+ const evidenceById=new Map((evidence as CorporateAuthorityEvidence[]).map(e=>[e.id,e]));
+ return (signatories as AuthorizedSignatory[]).every(s=>s.evidenceIds.every(id=>evidenceById.has(id))&&(s.verificationStatus!=="VERIFIED"||s.evidenceIds.every(id=>evidenceById.get(id)?.verificationStatus==="VERIFIED")));
 }
+export function hasVerifiedSignatory(company:PrincipalCompany,at=new Date().toISOString()):boolean {
+ const now=Date.parse(at);
+ return (company.authorizedSignatories??[]).some(s=>s.verificationStatus==="VERIFIED"&&Date.parse(s.validFrom)<=now&&(s.validTo===undefined||Date.parse(s.validTo)>=now)&&s.evidenceIds.length>0&&s.evidenceIds.every(id=>(company.corporateAuthorityEvidence??[]).some(e=>e.id===id&&e.verificationStatus==="VERIFIED"&&(e.effectiveFrom===undefined||Date.parse(e.effectiveFrom)<=now)&&(e.effectiveTo===undefined||Date.parse(e.effectiveTo)>=now))));
+}
+
 const mandateStatuses:MandateStatus[]=["DRAFT","UNDER_REVIEW","APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"];
 const authorityActions:AuthorityAction[]=["ANALYSE","ADVISE","RECOMMEND","PREPARE_DOCUMENTS","COORDINATE","SUBMIT_FOR_PRINCIPAL_APPROVAL","APPROVE_TECHNICAL_DELIVERABLE","APPROVE_BUDGET","COMMIT_EXPENDITURE","SIGN_CONTRACT","REPRESENT_BEFORE_AUTHORITY","RECEIVE_FUNDS","APPOINT_SUBAGENT"];
 export function validMandateAuthorityGrant(v:unknown):v is MandateAuthorityGrant {
