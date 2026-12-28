@@ -467,3 +467,12 @@ The new charter, research plan, requirements extension and domain model are rese
 - Site domain, coordinate-pair and EPSG:4326 validation, multi-site relationship checks and Web UI compile/test on this exact checkpoint.
 - This does not verify a real browser IndexedDB session, GIS rendering, offline behavior, land rights, environmental permissions or grid capacity.
 - The result applies to `6ca699f788ef9ca8bae16271ce0e6da80cffd9ff`; the operational note below requires CI on its resulting commit.
+
+
+### Exact PR-head site CI confirmation — run #67 — 2026-12-28
+- GitHub Actions run `52289596727` completed SUCCESS on exact PR head `0d8604fa063676005c933b6c677237b1eb721a4a`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 24 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist` uploaded successfully (artifact ID `18048046211`).
+- This verifies the site increment and full current Web code on the exact head before this operational note. The note itself requires a subsequent CI run for its resulting commit.
