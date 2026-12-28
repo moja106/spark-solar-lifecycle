@@ -29,11 +29,13 @@ describe("principal-company mandate domain",()=>{
 });
 
 describe("corporate signatory evidence",()=>{
- const baseCompany:PrincipalCompany={id:"principal-1",legalName:"Principal Co.",jurisdiction:"IR",address:"Tehran",notes:"",createdAt:now,updatedAt:now};
+ const baseCompany:PrincipalCompany={id:"principal-1",legalName:"Principal Co.",jurisdiction:"IR",legalForm:"LIMITED_LIABILITY",address:"Tehran",notes:"",createdAt:now,updatedAt:now};
  const evidence={id:"ev-1",kind:"OFFICIAL_GAZETTE_NOTICE" as const,reference:"Official Gazette notice 123",issuer:"Official Gazette",verificationStatus:"VERIFIED" as const,reviewer:"Reviewer",reviewedAt:now,notes:"Checked against primary source"};
  const signatory={id:"s-1",name:"Authorized Director",position:"Managing Director",signatureMode:"SOLE" as const,requiredCoSignatories:[],authorityScope:"Approve consulting mandate",validFrom:now,evidenceIds:["ev-1"],verificationStatus:"VERIFIED" as const,reviewer:"Reviewer",reviewedAt:now,notes:""};
  it("does not treat a primary contact as a verified signatory",()=>expect(hasVerifiedSignatory(baseCompany,now)).toBe(false));
+ it("requires a confirmed company legal form before signatory authority can be used",()=>expect(hasVerifiedSignatory({...baseCompany,legalForm:"UNCONFIRMED",authorizedSignatories:[signatory],corporateAuthorityEvidence:[evidence]},now)).toBe(false));
  it("requires verified evidence and reviewer provenance for VERIFIED status",()=>{expect(validPrincipalCompany({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,verificationStatus:"UNVERIFIED"}]})).toBe(false);expect(validPrincipalCompany({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[evidence]})).toBe(true);});
  it("rejects expired or revoked evidence for current authority",()=>{expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,effectiveTo:"2025-01-01T00:00:00.000Z"}]},now)).toBe(false);expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[signatory],corporateAuthorityEvidence:[{...evidence,verificationStatus:"REVOKED"}]},now)).toBe(false);});
  it("keeps an unverified signatory record non-authorizing",()=>expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[{...signatory,verificationStatus:"UNVERIFIED"}],corporateAuthorityEvidence:[{...evidence,verificationStatus:"UNVERIFIED"}]},now)).toBe(false));
+ it("requires all named co-signatories to be verified for joint signature",()=>expect(hasVerifiedSignatory({...baseCompany,authorizedSignatories:[{...signatory,signatureMode:"JOINT",requiredCoSignatories:["Second Signer"]}],corporateAuthorityEvidence:[evidence]},now)).toBe(false));
 });
