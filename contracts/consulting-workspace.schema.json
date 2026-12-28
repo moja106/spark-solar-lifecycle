@@ -156,6 +156,19 @@
           "type": "string",
           "format": "date-time"
         },
+        "statusHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "at"],
+            "properties": {
+              "from": {"enum": ["NEW", "QUALIFIED", "PROPOSAL", "WON", "LOST", "ON_HOLD"]},
+              "to": {"enum": ["NEW", "QUALIFIED", "PROPOSAL", "WON", "LOST", "ON_HOLD"]},
+              "at": {"type": "string", "format": "date-time"}
+            },
+            "additionalProperties": false
+          }
+        },
         "notes": {
           "type": "string"
         },
