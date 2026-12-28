@@ -1,7 +1,7 @@
 # ADR-SPARK-011 — Provisional Platform Architecture Baseline
 
 Date: 2026-12-28  
-Status: PROPOSED — owner approval required  
+Status: ACCEPTED AS BASELINE — owner-approved 2026-12-28; implementation and prototype verification gates remain open  
 Related: ADR-SPARK-004 through 010; SPK-RES-ARCH-001.
 
 ## Context
@@ -37,4 +37,8 @@ Option A has the strongest combined fit for native Android integration and brows
 Prototype failure, material change in framework maturity/GIS interoperability, or user research changing platform needs.
 
 ## Verification
-This proposal is not owner-approved. No release authorization is implied. Required prototypes and owner acceptance remain open.
+Owner decision: ACCEPTED as the provisional platform baseline on 2026-12-28.
+
+Acceptance scope: the user approved Option A as the baseline for implementation and validation. This does not constitute approval of unverified GIS components, specific dependency versions, production readiness, security posture, performance, or product release.
+
+Remaining mandatory verification: Android native prototype; Room schema and migration tests; Android backup/restore; Web static-host and offline tests; shared contract conformance; representative GIS prototypes and licensing review. Revisit this ADR if these tests fail or evidence materially changes.
