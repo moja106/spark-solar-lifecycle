@@ -76,8 +76,12 @@ export function calculateFinancialScenario(s: FinancialScenario): FinancialResul
     cashFlowsIRR,
     npvIRR,
     irr: solveIrr(cashFlowsIRR),
-    simplePaybackYears: annualNetCashFlowIRR > 0 ? s.capexIRR / annualNetCashFlowIRR : null,
-    discountedPaybackYears: payback(cashFlowsIRR, s.discountRate),
+    simplePaybackYears: s.capexIRR === 0
+      ? 0
+      : annualNetCashFlowIRR > 0 && s.capexIRR / annualNetCashFlowIRR <= s.projectLifeYears
+        ? s.capexIRR / annualNetCashFlowIRR
+        : null,
+    discountedPaybackYears: s.capexIRR === 0 ? 0 : payback(cashFlowsIRR, s.discountRate),
     limitations: [
       "Screening calculation only; not a bankability or investment recommendation.",
       "Constant annual generation, tariff and OPEX; no degradation or escalation.",
