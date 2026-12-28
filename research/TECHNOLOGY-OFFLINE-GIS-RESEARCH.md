@@ -1,11 +1,13 @@
-# Technology, Offline Architecture and GIS Research — SPARK-FOUNDATION-001
+# Technology, Offline Architecture and GIS Research — SPARK-IRAN-ECOSYSTEM-001
 
 **Artifact:** SPK-RES-TECH-OFFLINE-001  
 **Revision:** 0.1.0  
 **Research date:** 2026-12-28  
-**State:** INITIAL PRIMARY-DOCUMENT SCREEN; comparative evaluation incomplete; no stack selected
+**State:** INITIAL PRIMARY-DOCUMENT SCREEN; comparative evaluation incomplete; ADR-SPARK-011 is the owner-approved provisional platform baseline; GIS choices remain prototype-gated
 
 ## 1. Scope
+
+> Historical provenance: this research began under SPARK-FOUNDATION-001. Its technical findings are retained under SPARK-IRAN-ECOSYSTEM-001. The platform baseline is now selected provisionally by owner-approved ADR-SPARK-011; this report remains research evidence and does not supersede that decision. GIS renderer, raster analysis and offline package choices remain open pending prototypes.
 
 This screening investigates architecture constraints for the confirmed Android-primary + Static-Web product, with useful offline operation and no mandatory SPARK backend for core single-user workflows. It is not a final architecture decision, benchmark, implementation or production-readiness claim.
 

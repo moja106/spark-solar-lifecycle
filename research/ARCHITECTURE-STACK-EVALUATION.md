@@ -1,9 +1,11 @@
 # SPARK Platform Architecture Evaluation
 
+**Mission:** SPARK-IRAN-ECOSYSTEM-001  
+
 Artifact: SPK-RES-ARCH-001  
 Revision: 0.1.0  
 Date: 2026-12-28  
-State: Evidence-screened recommendation; owner approval pending.
+State: Evidence-screened comparative research; platform baseline selected and owner-approved in ADR-SPARK-011; implementation and prototype verification pending.
 
 ## Context
 SPARK requires a genuine Android application and a complementary static Web application. Both must work usefully offline; core single-user workflows cannot depend on a SPARK-operated backend. GIS, durable project data, Persian RTL, backup/restore and numerical traceability are material constraints. This is a source-screened comparison, not a benchmark.
@@ -37,8 +39,8 @@ Scores are preliminary engineering judgment from 1 (weak) to 5 (strong), not mea
 | C KMP + Compose Web | 5 | 3 | 4 | 5 | 3 | 3.95 |
 | D Capacitor/WebView | 2 | 5 | 3 | 5 | 4 | 3.75 |
 
-## Recommendation (PROPOSAL, not approved)
-Use Option A as provisional baseline:
+## Baseline decision and retained research recommendation
+ADR-SPARK-011 records the owner's approval of Option A as the provisional platform baseline. The comparative analysis below is retained as supporting research, not as a pending or competing architecture decision.
 - Android: Kotlin + Jetpack Compose; Room/SQLite for structured local data; Android file APIs for attachments and backups.
 - Web: TypeScript + React + Vite; IndexedDB for records and attachments; service worker/Cache Storage for app shell and explicitly selected static assets.
 - Shared semantics: versioned JSON Schema contracts, canonical fixtures, stable IDs, UTC timestamps, explicit units and currency basis, and cross-platform conformance vectors. Platform adapters remain native; no untested claim of shared runtime code.
@@ -47,7 +49,7 @@ Use Option A as provisional baseline:
 
 Rationale: native Android APIs and the browser GIS ecosystem are both directly accessible, and Android is not reduced to a WebView. The cost is two UIs, controlled by shared contracts and conformance tests.
 
-## Proof required before architecture approval
+## Proof required before implementation and release gates
 1. Android Room schema, migration and backup/restore proof on declared Android targets.
 2. Web IndexedDB transaction, persistence/quota warning, import/export and offline service-worker proof on supported browsers.
 3. Shared JSON fixtures run through both platform domain implementations with matching normalized outputs.

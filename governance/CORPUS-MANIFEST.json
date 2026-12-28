@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "missionId": "SPARK-IRAN-ECOSYSTEM-001",
+  "baselineCommit": "d102d6a8581242a22c1398c4842fa7c9190160a4",
+  "baselineDate": "2026-12-28",
+  "recursiveTreeComplete": true,
+  "trackedBlobCount": 47,
+  "hashAlgorithm": "SHA-256 over UTF-8 file content returned from GitHub at baseline commit",
+  "entries": [
+    {
+      "path": ".github/workflows/deploy-pages.yml",
+      "sizeBytes": 1246,
+      "gitBlobSha": "978a1942f6e2f6be1670bbd0a46534a7097d7217",
+      "sha256": "7ab80be2f8e529ddac9f81ea66e58c9df5eef48187137797dbe5b8c1f97ee75b",
+      "fileType": "workflow",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": ".github/workflows/web-ci.yml",
+      "sizeBytes": 598,
+      "gitBlobSha": "6a5e4bb3cf493fd793c138451517fabfda1f9088",
+      "sha256": "9cc17bf939b17654996c614b0c784ebbf7543f43d247abe3ac6e721c21222c62",
+      "fileType": "workflow",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "README.md",
+      "sizeBytes": 4597,
+      "gitBlobSha": "69b71735980ecb2fcb1a30a43c498b73e106ad35",
+      "sha256": "c4ecbd8bc39574a4e8d75589910457ce735d9d6f1b4bc20e7b18dc69f7a4daa5",
+      "fileType": "documentation",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "START_HERE.md",
+      "sizeBytes": 2371,
+      "gitBlobSha": "c626dd581681d7b9662f9b099ad3f9e6ccf44643",
+      "sha256": "192c969a3fc776a4fdfc2c3fe4449d00908438a83240a93058068facc175fd3f",
+      "fileType": "governance",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "architecture/ADR-SPARK-011-PLATFORM-BASELINE.md",
+      "sizeBytes": 2881,
+      "gitBlobSha": "9fb52188c3ab761fad405e0b97161f158f54f7f3",
+      "sha256": "5d224173232e5916f8129a02b6ee6d14624b6c09248210e2b3e867b65e8c7991",
+      "fileType": "architecture",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "architecture/DECISION-REGISTER.md",
+      "sizeBytes": 2739,
+      "gitBlobSha": "462d14405daf989a55c97c03af49e81dcbd79f8b",
+      "sha256": "54041373eeec85ab7024326fac39610aef185013c8b95e2e4363ab615ea741ff",
+      "fileType": "architecture",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "architecture/DOMAIN-MODEL-BASELINE.md",
+      "sizeBytes": 3090,
+      "gitBlobSha": "ce4d744b84d51e1a68c6a3d0831385bafc62eae5",
+      "sha256": "4745fdd9484dac23ef4089acad1467530bea73290dd1e044af3eb97131dbbfbe",
+      "fileType": "architecture",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "architecture/DOMAIN-MODEL-IRAN-ECOSYSTEM.md",
+      "sizeBytes": 7029,
+      "gitBlobSha": "de78d85cb4716e11df5dbcf5d2df12a586b72907",
+      "sha256": "aaa143c05ef2609477c49c9c69d66e79cd5bf52657c84b45e96e0160c613fb93",
+      "fileType": "architecture",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "contracts/backup.schema.json",
+      "sizeBytes": 539,
+      "gitBlobSha": "d3943dffe24e15346813945ed14ff69ec19aaf60",
+      "sha256": "4610c8c01f50b4abfb8336c632c0262683353006fe9be3dd3829abebec26d05f",
+      "fileType": "json-schema",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "contracts/consulting-workspace.schema.json",
+      "sizeBytes": 9744,
+      "gitBlobSha": "4c145a9a3f687c31e821e8b8bcf7b5aa374b17b3",
+      "sha256": "1ce156de3e88e98f730f30f976494c8dca4a330e891da78e921c6a96057e1768",
+      "fileType": "json-schema",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "contracts/project.schema.json",
+      "sizeBytes": 1183,
+      "gitBlobSha": "cdb8f2d9e1b0afc16fc6ed18588cf8d3be06eb94",
+      "sha256": "22ae667013f7bed5319dbb69c49b2d18018823fdedb69abb100f073249aba2ee",
+      "fileType": "json-schema",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "discovery/IRAN-SOLAR-BUSINESS-VALUE-CHAIN.md",
+      "sizeBytes": 7076,
+      "gitBlobSha": "248aa6f40dded4048ad1d051d4bbd3aa59cfaccc",
+      "sha256": "bbb32308ee328b73040c05416c694ccf3c890e2314f2ad0eac38c8d6f612ba1f",
+      "fileType": "discovery",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "discovery/LIFECYCLE-USE-CASE-MAP.md",
+      "sizeBytes": 8446,
+      "gitBlobSha": "148377a26e0ed63bcba8d5c0bdb50759ecb5b552",
+      "sha256": "9086778d78a8aa94e656ccb672c1c724cdba7b7655322df2b0c54a9a8c4bfdc0",
+      "fileType": "discovery",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "missions/SPARK-FOUNDATION-001/00-MISSION-CHARTER.md",
+      "sizeBytes": 7206,
+      "gitBlobSha": "b0d111e701922480d6e4b1caec27de1e9f65f1dc",
+      "sha256": "e2ada511e3fe8a61495aa2870d08931a70958fa7059801f58df3cfc5506fd34f",
+      "fileType": "legacy-mission",
+      "disposition": "ARCHIVE"
+    },
+    {
+      "path": "missions/SPARK-FOUNDATION-001/01-RESEARCH-MASTER.md",
+      "sizeBytes": 5787,
+      "gitBlobSha": "45ad7bd8fe8e4fd75f06fd12b3bb2051fbdd254a",
+      "sha256": "daa8a9a727dd3df6c5d6ee2e68bf8c2bd293410673d24e5d5d22ce755e4df5f2",
+      "fileType": "legacy-mission",
+      "disposition": "ARCHIVE"
+    },
+    {
+      "path": "missions/SPARK-FOUNDATION-001/02-IRAN-LEGAL-RESEARCH.md",
+      "sizeBytes": 4363,
+      "gitBlobSha": "b10443ef0b7b7feacda9b1f37b7dddff719e4654",
+      "sha256": "5a3a06e8839d367cb74a86eb89ae3909925879f30570c1898ecba197da0f19b0",
+      "fileType": "legacy-mission",
+      "disposition": "ARCHIVE"
+    },
+    {
+      "path": "missions/SPARK-IRAN-ECOSYSTEM-001/00-MISSION-CHARTER.md",
+      "sizeBytes": 5886,
+      "gitBlobSha": "cf17b215641c2768293c4936d1f80a4d14bb0a94",
+      "sha256": "ec288d72912bb1f10ad905f94e79aac597b44751d7fe5188cec31d0712ceff57",
+      "fileType": "mission-charter",
+      "disposition": "REPLACE_IN_PLACE"
+    },
+    {
+      "path": "missions/SPARK-IRAN-ECOSYSTEM-001/01-RESEARCH-EXECUTION-PLAN.md",
+      "sizeBytes": 8116,
+      "gitBlobSha": "24b0d4aa66699bc8aa88c78f9cec6b918d3ffb93",
+      "sha256": "4313abbefde51a0dc3b103b8a3bf40b84754e4dff896ae23f440205f43a53cbf",
+      "fileType": "research-plan",
+      "disposition": "REPLACE_IN_PLACE"
+    },
+    {
+      "path": "operations/STATE.md",
+      "sizeBytes": 43611,
+      "gitBlobSha": "9861fa7f9cfa52ed524989fa971ad836e8d806bd",
+      "sha256": "76c4870499a8e570639cd57c082d7bacf06b0b4a04053aba3671bafa6172ef0d",
+      "fileType": "operations",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "requirements/ACCEPTANCE-CRITERIA.md",
+      "sizeBytes": 11638,
+      "gitBlobSha": "a622bb30e49823bb3eb2d724a40f73b4af60d7e3",
+      "sha256": "f7ca98c7a233001f08b437473720dd6a29a6d9b397e99ff84222f7f96dde243a",
+      "fileType": "requirements",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "requirements/IRAN-ECOSYSTEM-PRODUCT-REQUIREMENTS.md",
+      "sizeBytes": 8332,
+      "gitBlobSha": "49dafa778209ef32687da1840bbe9bf3522cf01d",
+      "sha256": "2fa3448c44ca62d39c1c86d0b4280dedb24f299bf6dcd4a255882042f835a972",
+      "fileType": "requirements",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "requirements/REQUIREMENTS-BASELINE.md",
+      "sizeBytes": 10867,
+      "gitBlobSha": "b543d01d4fc7e7c2e977554b25f62bd68512df7d",
+      "sha256": "171eb010cb0dfce1b5ffff93a3cf0ba873073667d40274b28906e428f8f91b59",
+      "fileType": "requirements",
+      "disposition": "CORRECT"
+    },
+    {
+      "path": "research/ARCHITECTURE-STACK-EVALUATION.md",
+      "sizeBytes": 5712,
+      "gitBlobSha": "971d5c9027d3a6bdb68e8b33f6299a0dbae03581",
+      "sha256": "f9ba2e45994d341310462709409f445efa8a3d6f15f88af98c949f97eaee4df9",
+      "fileType": "research",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "research/EVIDENCE-REGISTER.md",
+      "sizeBytes": 16426,
+      "gitBlobSha": "2777c1eb0f1b4ebaef97b047033595e49ed30fb3",
+      "sha256": "3959fb6a3b731db1e247bfc9992970e9b211720ff9a896f17f7bc5c6490b2465",
+      "fileType": "evidence",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "research/INITIAL-FINDINGS-AND-GAPS.md",
+      "sizeBytes": 9113,
+      "gitBlobSha": "3339295b81d77a6874e58f694b0002e2117b37e2",
+      "sha256": "b4b62acde8e48bab94a1a04b881b37dae8568fb124a662fbf0e492c47f058a7d",
+      "fileType": "research",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "research/IRAN-LEGAL-SOURCE-LEADS-2026-12-28.md",
+      "sizeBytes": 4725,
+      "gitBlobSha": "15ae1b4780327e1e3b8c44f8329a6782d4d20c03",
+      "sha256": "6ccacb669b21ae5799d9d1a4ed004aa8d568517b49c83f3457601fc011cafdc7",
+      "fileType": "research",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "research/IRAN-MARKET-RESEARCH-SNAPSHOT-2026-12-28.md",
+      "sizeBytes": 8684,
+      "gitBlobSha": "6312fca23e5879326baf2a5b20625c5bafe02b59",
+      "sha256": "1e3aea4ca845dd76322cc275aadc0c8eb14787d1e0846d616b9e3777425e040f",
+      "fileType": "research",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "research/TECHNOLOGY-OFFLINE-GIS-RESEARCH.md",
+      "sizeBytes": 10543,
+      "gitBlobSha": "3a6c2882895ca000bc3e8932e81b7b555343d013",
+      "sha256": "a8f73dc05a0939b7bc6c56aa6cb81934fcd356800aa78710ee9fe7fa3db50a05",
+      "fileType": "research",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/README.md",
+      "sizeBytes": 1183,
+      "gitBlobSha": "b154c9fce6b413f476b4eb194f393a7652d99530",
+      "sha256": "98f0c17fbd2be020217d97a0005769cf8f008da3984a1abaf9263ce25f305da7",
+      "fileType": "web-documentation",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/index.html",
+      "sizeBytes": 505,
+      "gitBlobSha": "af6083d9f5b3bca7bdf2efdf4b71893532a5bbf3",
+      "sha256": "653f4d47276f444b6181d42f0668827e7c5e3f2e8bbf12fd0fcd1663c6e4c47e",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/package.json",
+      "sizeBytes": 364,
+      "gitBlobSha": "a0bf9a2eb77598cbc72c9bbdd44c2d5f2017c8f9",
+      "sha256": "45bce82edd7bd1927996329728244e8387e3add961044ebf34d01787fbcfaa88",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/public/manifest.webmanifest",
+      "sizeBytes": 268,
+      "gitBlobSha": "3a344a76dff9632fffac337d92fa066d182e0e20",
+      "sha256": "feda362c21436e673c248d768827a484a56674bbd017be3b1e591cfc52539710",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/public/sw.js",
+      "sizeBytes": 808,
+      "gitBlobSha": "0d28d8afe144c4fde1ad0e81a49cdf454bd72bac",
+      "sha256": "8ce867fc4a6c9770698b458eadd506019ba456524e2ab075f33276835dc1c100",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/App.tsx",
+      "sizeBytes": 32421,
+      "gitBlobSha": "6a771d6597b6913238e5ec040be6b3494bd3092e",
+      "sha256": "77644f2114b61453b2aba0b862c7a30c25c66edb8987f6a4c1913b7776d8bb16",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/consulting-database.ts",
+      "sizeBytes": 9040,
+      "gitBlobSha": "c73d4073bed15519ca63bf30e6f5050529cb35cd",
+      "sha256": "70a1c52b7dce2ef11b227f9b608a74071d83fae80e73faa3c039303de824a925",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/consulting.test.ts",
+      "sizeBytes": 4006,
+      "gitBlobSha": "372b2958ca8f5132b1485779ca6b8790d0b624d9",
+      "sha256": "836698a4af7d34df31638658a7b5556f3d310861bf40e011eb35e0bfabe76b75",
+      "fileType": "test",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/consulting.ts",
+      "sizeBytes": 7695,
+      "gitBlobSha": "6876b89cdc24d6994ee448846d84bc28110fcac4",
+      "sha256": "5a88bdbea441ea91bafa1e4ff2d85bc97370f55cdfccf38bb10184f8fbb82e82",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/database.ts",
+      "sizeBytes": 1902,
+      "gitBlobSha": "43233147fe6e0e89a2cc478d1539382b0155ceb5",
+      "sha256": "f38202903690029a1db5f98f9403c2afd8b12c494074723383a7c7d94b44d511",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/domain.test.ts",
+      "sizeBytes": 1430,
+      "gitBlobSha": "cc187f3abec388e0ddc566301ccd28c76123d410",
+      "sha256": "64526749cbf04d5ebcef936e28d1733412a5c527f28e41c69d6a5a0bb19e304f",
+      "fileType": "test",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/domain.ts",
+      "sizeBytes": 2011,
+      "gitBlobSha": "b27f59bf5b6109f05f7a204186b1060e59a05e62",
+      "sha256": "ebc9375383711b1715fed7ca3bb9f5fd8e977cb9c88923826c0eea180b61262d",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/financial.test.ts",
+      "sizeBytes": 3000,
+      "gitBlobSha": "23890dd4143be9d5fa08dc06730e8db0d018bd77",
+      "sha256": "38d069347aaf13d5e8c2e4f5dfff7552715960c6e97a6a25c07cd4a0dc397102",
+      "fileType": "test",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/financial.ts",
+      "sizeBytes": 3857,
+      "gitBlobSha": "176053b81260b6dc61802a0ee93fece0437eb861",
+      "sha256": "82d0a5b5b1d6b2a63b306bffc8699536de4a46799953b1bdbd54f40214abb693",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/main.tsx",
+      "sizeBytes": 346,
+      "gitBlobSha": "0bb12d5feaaa94d3a142f140c17bd2024cf4926d",
+      "sha256": "7d3d08d23e4f1bdb046eaf47569352526265b294fdefacb41995f729bb4803eb",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/style.css",
+      "sizeBytes": 4378,
+      "gitBlobSha": "73e1e77a9bde22bbfc17c6f64589e245e5af0200",
+      "sha256": "5a2feb8d91bc14cc1654a266cdef7a460b2aaf1bacceb876ee92de56283d2dff",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/src/vite-env.d.ts",
+      "sizeBytes": 37,
+      "gitBlobSha": "151aa6856ffb617099a80f5633b9415ed9c45566",
+      "sha256": "b440b802c2cfeac6a24eda510bd63c1f23c6ab5c52bcfe3a32a918dbad6b46c8",
+      "fileType": "web-source",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/tsconfig.json",
+      "sizeBytes": 409,
+      "gitBlobSha": "43c83e8a543b402cbdfbb12625cfac15f42f7cba",
+      "sha256": "ffb8047f33975c978baf17f58b0029cdf5fb3e837f471c2dac4e7c4a32479dfe",
+      "fileType": "configuration",
+      "disposition": "RETAIN"
+    },
+    {
+      "path": "web/vite.config.ts",
+      "sizeBytes": 138,
+      "gitBlobSha": "ccf961db2bc0acfb1c5998ad5c6677cd724cec76",
+      "sha256": "d7b0671bab08022a4b30d66ba530479504fa100da7d609d751456ce5a62e8a64",
+      "fileType": "configuration",
+      "disposition": "RETAIN"
+    }
+  ]
+}
