@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/authorized-signatory.schema.json",
+  "title": "SPARK Authorized Signatory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "position",
+    "signatureMode",
+    "requiredCoSignatories",
+    "authorityScope",
+    "validFrom",
+    "evidenceIds",
+    "verificationStatus",
+    "notes",
+    "authorizedActions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "position": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signatureMode": {
+      "enum": [
+        "SOLE",
+        "JOINT",
+        "OTHER"
+      ]
+    },
+    "requiredCoSignatories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authorityScope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "amountLimitIRR": {
+      "type": "number",
+      "minimum": 0
+    },
+    "validFrom": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validTo": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "verificationStatus": {
+      "enum": [
+        "UNVERIFIED",
+        "REVIEWED",
+        "VERIFIED"
+      ]
+    },
+    "reviewer": {
+      "type": "string"
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "authorizedActions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "APPROVE_MANDATE",
+          "EXECUTE_MANDATE",
+          "SIGN_CONTRACT",
+          "COMMIT_EXPENDITURE",
+          "REPRESENT_BEFORE_AUTHORITY",
+          "RECEIVE_FUNDS",
+          "APPOINT_SUBAGENT"
+        ]
+      }
+    },
+    "revokedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revocationEvidenceRef": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verificationStatus": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reviewer",
+          "reviewedAt"
+        ],
+        "properties": {
+          "evidenceIds": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signatureMode": {
+            "const": "JOINT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "requiredCoSignatories": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revokedAt"
+        ]
+      },
+      "then": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      },
+      "then": {
+        "required": [
+          "revokedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verificationStatus": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "authorizedActions": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

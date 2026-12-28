@@ -2,16 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { allProjects, putProject, putProjects } from "./database";
 import { checksum, stages, validBackup } from "./domain";
-import type { Project, Stage, Backup } from "./domain";
+import type { Project, Stage } from "./domain";
 import {
   allClients, allOpportunities, allSites, putClient, putOpportunity, putSite,
-  transitionOpportunityStatus, convertOpportunityToProject
+  transitionOpportunityStatus, convertOpportunityToProject, exportWorkspaceBackup, restoreWorkspaceBackup
 } from "./consulting-database";
 import {
   canTransitionOpportunityStatus
 } from "./consulting";
 import { validSite } from "./consulting";
 import type { Client, ClientKind, Opportunity, OpportunityStatus, Site } from "./consulting";
+import { MandateWorkspace } from "./MandateWorkspace";
 
 const labels: Record<Stage, string> = {
   OPPORTUNITY: "فرصت و تعریف پروژه",
@@ -128,7 +129,7 @@ export default function App() {
       resetClientForm();
       await refresh();
       setSelectedClient(value.id);
-      setStatus(old ? "پرونده مشتری به‌روزرسانی شد." : "پرونده مشتری ذخیره شد.");
+      setStatus(old ? "پرونده طرف مرتبط به‌روزرسانی شد." : "پرونده طرف مرتبط ذخیره شد.");
     } catch (error) {
       setStatus("ذخیره مشتری ناموفق: " + String(error));
     } finally {
@@ -156,7 +157,7 @@ export default function App() {
   async function saveOpportunity(event: FormEvent) {
     event.preventDefault();
     if (!selectedClient || !opportunityTitle.trim()) {
-      setStatus("ابتدا مشتری و عنوان فرصت را مشخص کنید.");
+      setStatus("ابتدا طرف مرتبط و عنوان فرصت را مشخص کنید.");
       return;
     }
     const old = opportunities.find(opportunity => opportunity.id === editingOpportunity);
@@ -363,17 +364,17 @@ export default function App() {
   async function exportData() {
     setBusy(true);
     try {
-      const backup: Backup = { format: "SPARK-BACKUP", schemaVersion: 1, exportedAt: new Date().toISOString(), projects };
+      const backup = await exportWorkspaceBackup();
       const raw = JSON.stringify(backup, null, 2);
       const sum = await checksum(raw);
       const blob = new Blob([JSON.stringify({ ...backup, checksum: sum }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "spark-projects-backup-v1.json";
+      anchor.download = "spark-workspace-backup-v2.json";
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus("پشتیبان پروژه‌ها صادر شد؛ SHA-256: " + sum);
+      setStatus("پشتیبان کامل فضای کاری صادر شد؛ SHA-256: " + sum);
     } catch (error) {
       setStatus("خطا در پشتیبان‌گیری: " + String(error));
     } finally {
@@ -392,9 +393,16 @@ export default function App() {
       const { checksum: sum, ...backup } = record;
       if (typeof sum !== "string" || !validBackup(backup)) throw new Error("نسخه پشتیبان نامعتبر است");
       if (await checksum(JSON.stringify(backup, null, 2)) !== sum) throw new Error("کنترل SHA-256 ناموفق بود؛ داده‌ای وارد نشد");
-      await putProjects(backup.projects);
+      if (backup.schemaVersion === 1) {
+        await putProjects(backup.projects);
+        setStatus("پشتیبان قدیمی پروژه‌ها وارد شد؛ سایر داده‌های فضای کاری در این فایل وجود ندارند.");
+      } else {
+        if (!window.confirm("بازیابی کامل، تمام داده‌های فعلی فضای کاری این دستگاه را با محتوای فایل جایگزین می‌کند. ادامه می‌دهید؟")) return;
+        await restoreWorkspaceBackup(backup);
+        window.dispatchEvent(new Event("spark-workspace-restored"));
+        setStatus("بازیابی کامل فضای کاری با کنترل SHA-256 و تراکنش اتمیک انجام شد.");
+      }
       await refresh();
-      setStatus("ورود پشتیبان پروژه‌ها با کنترل checksum انجام شد؛ رکوردهای هم‌شناسه جایگزین می‌شوند.");
     } catch (error) {
       setStatus("ورود ناموفق: " + String(error));
     } finally {
@@ -426,17 +434,19 @@ export default function App() {
       </header>
 
       <section className="intro">
-        <div><p className="eyebrow">مدیریت چرخه عمر نیروگاه خورشیدی</p><h1>فضای کاری مشاور</h1><p className="lead">ثبت و پیگیری مشتری، فرصت تجاری و پروژه در پایگاه محلی.</p></div>
+        <div><p className="eyebrow">مدیریت چرخه عمر نیروگاه خورشیدی</p><h1>فضای کاری SPARK</h1><p className="lead">مدیریت مأموریت شرکت اصلی، پروژه‌ها و طرف‌های مرتبط در یک فضای کاری محلی.</p></div>
         <span className="version">نسخه آزمایشی ۰٫۱</span>
       </section>
 
+      <MandateWorkspace />
+
       <section className="panel crm-panel">
-        <div className="heading"><div><span className="eyebrow">CLIENTS & OPPORTUNITIES</span><h2>مشتریان و فرصت‌های تجاری <small>{clients.length.toLocaleString("fa-IR")} مشتری · {opportunities.length.toLocaleString("fa-IR")} فرصت</small></h2></div></div>
+        <div className="heading"><div><span className="eyebrow">STAKEHOLDERS & OPPORTUNITIES</span><h2>طرف‌های پروژه و فرصت‌ها <small>{clients.length.toLocaleString("fa-IR")} طرف · {opportunities.length.toLocaleString("fa-IR")} فرصت</small></h2></div></div>
         <div className="crm-grid">
           <form onSubmit={saveClient}>
-            <h3>{editingClient ? "ویرایش پرونده مشتری" : "ثبت مشتری"}</h3>
-            <label>نام شخص یا سازمان<input required value={clientName} onChange={event => setClientName(event.target.value)} placeholder="نام مشتری"/></label>
-            <label>نوع مشتری<select value={clientKind} onChange={event => setClientKind(event.target.value as ClientKind)}>{clientKinds.map(kind => <option key={kind} value={kind}>{clientLabels[kind]}</option>)}</select></label>
+            <h3>{editingClient ? "ویرایش طرف مرتبط" : "ثبت طرف مرتبط"}</h3>
+            <label>نام سازمان یا شخص مرتبط<input required value={clientName} onChange={event => setClientName(event.target.value)} placeholder="نام طرف مرتبط"/></label>
+            <label>نوع طرف<select value={clientKind} onChange={event => setClientKind(event.target.value as ClientKind)}>{clientKinds.map(kind => <option key={kind} value={kind}>{clientLabels[kind]}</option>)}</select></label>
             <label>تلفن<input value={clientPhone} onChange={event => setClientPhone(event.target.value)} placeholder="شماره تماس"/></label>
             <label>ایمیل<input type="email" value={clientEmail} onChange={event => setClientEmail(event.target.value)} placeholder="name@example.com"/></label>
             <label>یادداشت<textarea value={clientNotes} onChange={event => setClientNotes(event.target.value)} rows={2}/></label>
@@ -445,7 +455,7 @@ export default function App() {
 
           <form onSubmit={saveOpportunity}>
             <h3>{editingOpportunity ? "ویرایش فرصت تجاری" : "ثبت فرصت تجاری"}</h3>
-            <label>مشتری مرتبط<select required value={selectedClient} onChange={event => setSelectedClient(event.target.value)}><option value="">انتخاب مشتری</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+            <label>طرف مرتبط<select required value={selectedClient} onChange={event => setSelectedClient(event.target.value)}><option value="">انتخاب مشتری</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
             <label>عنوان فرصت<input required value={opportunityTitle} onChange={event => setOpportunityTitle(event.target.value)} placeholder="مثلاً بررسی سرمایه‌گذاری ۲ مگاواتی"/></label>
             <label>نوع فرصت<select value={opportunityKind} onChange={event => setOpportunityKind(event.target.value as Opportunity["kind"])}>{opportunityKinds.map(kind => <option key={kind} value={kind}>{opportunityKindLabels[kind]}</option>)}</select></label>
             <label>ظرفیت هدف (MWp)<input inputMode="decimal" value={opportunityCapacity} onChange={event => setOpportunityCapacity(event.target.value)} placeholder="اختیاری"/></label>
@@ -455,8 +465,8 @@ export default function App() {
         </div>
 
         <div className="crm-list">
-          <h3>فهرست مشتریان</h3>
-          {clients.length === 0 ? <p className="empty">هنوز مشتری ثبت نشده است.</p> : clients.map(client => (
+          <h3>فهرست طرف‌های مرتبط</h3>
+          {clients.length === 0 ? <p className="empty">هنوز طرف مرتبطی ثبت نشده است.</p> : clients.map(client => (
             <div className="crm-row" key={client.id}>
               <div><b>{client.name}</b><small>{clientLabels[client.kind]} · {[client.phone, client.email].filter(Boolean).join(" · ") || "راه تماس ثبت نشده"}</small></div>
               <button className="text-button" disabled={busy} onClick={() => editClient(client)}>ویرایش</button>
@@ -467,7 +477,7 @@ export default function App() {
             const nextStatuses = opportunityStatuses.filter(next => canTransitionOpportunityStatus(opportunity.status, next));
             return (
               <div className="crm-row" key={opportunity.id}>
-                <div><b>{opportunity.title}</b><small>{clients.find(client => client.id === opportunity.clientId)?.name ?? "مشتری ناموجود"} · {opportunityKindLabels[opportunity.kind]}{opportunity.targetCapacityMWp ? " · " + opportunity.targetCapacityMWp.toLocaleString("fa-IR") + " MWp" : ""}</small>
+                <div><b>{opportunity.title}</b><small>{clients.find(client => client.id === opportunity.clientId)?.name ?? "طرف ناموجود"} · {opportunityKindLabels[opportunity.kind]}{opportunity.targetCapacityMWp ? " · " + opportunity.targetCapacityMWp.toLocaleString("fa-IR") + " MWp" : ""}</small>
                   {opportunity.convertedProjectId && <small>پروژه مرتبط: {opportunity.convertedProjectId}</small>}
                 </div>
                 <div className="project-side">
@@ -550,8 +560,8 @@ export default function App() {
         </section>
       </div>
 
-      <footer className="status"><span>{status}</span><span>{projects.length.toLocaleString("fa-IR")} پروژه · {clients.length.toLocaleString("fa-IR")} مشتری در این دستگاه</span></footer>
-      <p className="disclaimer">پشتیبان فعلی فقط پروژه‌ها را صادر و بازیابی می‌کند؛ هنوز پشتیبان کامل فضای کاری نیست. ارزیابی GIS، محاسبات انرژی، وضعیت جاری قوانین و مدل مالی توسعه‌یافته در این برش پیاده‌سازی نشده‌اند.</p>
+      <footer className="status"><span>{status}</span><span>{projects.length.toLocaleString("fa-IR")} پروژه · {clients.length.toLocaleString("fa-IR")} طرف مرتبط در این دستگاه</span></footer>
+      <p className="disclaimer">پشتیبان نسخه ۲ کل فضای کاری شامل پروژه‌ها، طرف‌ها، فرصت‌ها، سایت‌ها، سناریوها، چک‌لیست‌ها، گزارش‌ها، شرکت اصلی و مأموریت‌ها را پوشش می‌دهد. فایل‌های نسخه ۱ فقط پروژه‌ها را شامل می‌شوند. ارزیابی GIS، محاسبات انرژی، وضعیت جاری قوانین و مدل مالی توسعه‌یافته در این برش پیاده‌سازی نشده‌اند.</p>
     </main>
   );
 }

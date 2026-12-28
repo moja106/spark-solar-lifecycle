@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/workspace-backup-v2.schema.json",
+  "title": "SPARK Complete Workspace Backup v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "exportedAt",
+    "projects",
+    "clients",
+    "opportunities",
+    "sites",
+    "scenarios",
+    "checklists",
+    "reports",
+    "principalCompanies",
+    "mandates"
+  ],
+  "properties": {
+    "format": {
+      "const": "SPARK-BACKUP"
+    },
+    "schemaVersion": {
+      "const": 2
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "project.schema.json"
+      }
+    },
+    "clients": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/client"
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/opportunity"
+      }
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/site"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/scenario"
+      }
+    },
+    "checklists": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/checklist"
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "consulting-workspace.schema.json#/$defs/report"
+      }
+    },
+    "principalCompanies": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "$ref": "principal-company.schema.json"
+      }
+    },
+    "mandates": {
+      "type": "array",
+      "items": {
+        "$ref": "mandate.schema.json"
+      }
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

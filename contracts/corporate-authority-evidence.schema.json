@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/corporate-authority-evidence.schema.json",
+  "title": "SPARK Corporate Authority Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "reference",
+    "issuer",
+    "verificationStatus",
+    "notes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "ARTICLES_OF_ASSOCIATION",
+        "ARTICLES_AMENDMENT",
+        "OFFICIAL_GAZETTE_NOTICE",
+        "COMPANY_REGISTRATION_EXTRACT",
+        "BOARD_RESOLUTION",
+        "SHAREHOLDERS_RESOLUTION",
+        "MANAGING_DIRECTOR_APPOINTMENT",
+        "SIGNATORY_AUTHORITY_NOTICE",
+        "POWER_OF_ATTORNEY",
+        "OTHER"
+      ]
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issueDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "effectiveFrom": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effectiveTo": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "fileHash": {
+      "type": "string"
+    },
+    "verificationStatus": {
+      "enum": [
+        "UNVERIFIED",
+        "REVIEWED",
+        "VERIFIED"
+      ]
+    },
+    "reviewer": {
+      "type": "string"
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "revokedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revocationEvidenceRef": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verificationStatus": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reviewer",
+          "reviewedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revokedAt"
+        ]
+      },
+      "then": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "revocationEvidenceRef"
+        ]
+      },
+      "then": {
+        "required": [
+          "revokedAt"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/mandate.schema.json",
+  "title": "SPARK Principal Company Mandate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "principalCompanyId",
+    "title",
+    "instrumentType",
+    "objective",
+    "status",
+    "effectiveFrom",
+    "revision",
+    "projectIds",
+    "scopeItems",
+    "excludedServices",
+    "reservedDecisions",
+    "authorityGrants",
+    "statusHistory",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "principalCompanyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrumentType": {
+      "enum": [
+        "CONSULTING_SERVICES",
+        "PROJECT_MANAGEMENT",
+        "DEVELOPMENT_SERVICES",
+        "AGENCY_POWER_OF_ATTORNEY",
+        "OTHER"
+      ]
+    },
+    "instrumentReference": {
+      "type": "string"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "EXECUTED",
+        "ACTIVE",
+        "SUSPENDED",
+        "COMPLETED",
+        "TERMINATED",
+        "EXPIRED"
+      ]
+    },
+    "effectiveFrom": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effectiveTo": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "projectIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scopeItems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "included",
+          "description",
+          "deliverable",
+          "acceptanceCriteria"
+        ],
+        "properties": {
+          "service": {
+            "enum": [
+              "MARKET_RESEARCH",
+              "SITE_SCREENING",
+              "TECHNICAL_FEASIBILITY",
+              "FINANCIAL_FEASIBILITY",
+              "REGULATORY_RESEARCH",
+              "PERMIT_COORDINATION",
+              "ENGINEERING_COORDINATION",
+              "PROCUREMENT_SUPPORT",
+              "EPC_COORDINATION",
+              "CONSTRUCTION_MONITORING",
+              "COMMISSIONING_SUPPORT",
+              "ASSET_MANAGEMENT",
+              "OPERATIONS_MAINTENANCE",
+              "REPOWERING",
+              "DECOMMISSIONING"
+            ]
+          },
+          "included": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deliverable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptanceCriteria": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "excludedServices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reservedDecisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authorityGrants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/authorityGrant"
+      }
+    },
+    "approvalEvidenceRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "executedEvidenceRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "statusHistory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "at"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/status"
+          },
+          "to": {
+            "$ref": "#/$defs/status"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidenceReference": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedBySignatoryId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executedBySignatoryId": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "DRAFT",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "EXECUTED",
+        "ACTIVE",
+        "SUSPENDED",
+        "COMPLETED",
+        "TERMINATED",
+        "EXPIRED"
+      ]
+    },
+    "authorityGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "action",
+        "scopeDescription",
+        "projectIds",
+        "validFrom",
+        "evidenceReference",
+        "grantorAuthorityEvidenceRef",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "ANALYSE",
+            "ADVISE",
+            "RECOMMEND",
+            "PREPARE_DOCUMENTS",
+            "COORDINATE",
+            "SUBMIT_FOR_PRINCIPAL_APPROVAL",
+            "APPROVE_TECHNICAL_DELIVERABLE",
+            "APPROVE_BUDGET",
+            "COMMIT_EXPENDITURE",
+            "SIGN_CONTRACT",
+            "REPRESENT_BEFORE_AUTHORITY",
+            "RECEIVE_FUNDS",
+            "APPOINT_SUBAGENT"
+          ]
+        },
+        "scopeDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "projectIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "amountLimitIRR": {
+          "type": "number",
+          "minimum": 0
+        },
+        "validFrom": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validTo": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidenceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grantorAuthorityEvidenceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "SUSPENDED",
+            "REVOKED"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "APPROVED",
+              "EXECUTED",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "TERMINATED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approvalEvidenceRef",
+          "approvedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "EXECUTED",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "TERMINATED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "executedEvidenceRef",
+          "executedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "APPROVED",
+              "EXECUTED",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "TERMINATED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approvedBySignatoryId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "EXECUTED",
+              "ACTIVE",
+              "SUSPENDED",
+              "COMPLETED",
+              "TERMINATED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "executedBySignatoryId"
+        ]
+      }
+    }
+  ]
+}

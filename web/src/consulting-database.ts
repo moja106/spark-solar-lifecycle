@@ -1,11 +1,11 @@
-import type { Client, Opportunity, OpportunityStatus, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport } from "./consulting";
-import { canTransitionOpportunityStatus, validOpportunity } from "./consulting";
-import type { Project } from "./domain";
-import { validProject } from "./domain";
+import type { Client, Opportunity, OpportunityStatus, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport, PrincipalCompany, Mandate, MandateStatus } from "./consulting";
+import { canTransitionOpportunityStatus, validOpportunity, validPrincipalCompany, validMandate, validateMandateRelations, canTransitionMandateStatus, hasVerifiedSignatory } from "./consulting";
+import type { Project, BackupV2 } from "./domain";
+import { validProject, validBackup } from "./domain";
 
 const DB = "spark-local";
-const VERSION = 2;
-const stores = ["projects", "clients", "opportunities", "sites", "scenarios", "checklists", "reports"] as const;
+const VERSION = 3;
+const stores = ["projects", "clients", "opportunities", "sites", "scenarios", "checklists", "reports", "principalCompanies", "mandates"] as const;
 type StoreName = typeof stores[number];
 
 function open(): Promise<IDBDatabase> {
@@ -20,6 +20,7 @@ function open(): Promise<IDBDatabase> {
         if (name === "opportunities") store.createIndex("clientId", "clientId", { unique: false });
         if (["sites", "scenarios", "checklists", "reports"].includes(name)) store.createIndex("projectId", "projectId", { unique: false });
         if (name === "reports") store.createIndex("clientId", "clientId", { unique: false });
+        if (name === "mandates") store.createIndex("principalCompanyId", "principalCompanyId", { unique: false });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -69,6 +70,115 @@ export const allSites = () => all<Site>("sites");
 export const allScenarios = () => all<FinancialScenario>("scenarios");
 export const allChecklists = () => all<RegulatoryChecklist>("checklists");
 export const allReports = () => all<ConsultingReport>("reports");
+
+export async function exportWorkspaceBackup(exportedAt=new Date().toISOString()):Promise<BackupV2>{
+ const db=await open();
+ let backup:BackupV2;
+ try{
+  backup=await new Promise<BackupV2>((resolve,reject)=>{
+   const tx=db.transaction([...stores],"readonly");
+   const data={} as Record<StoreName,unknown[]>;
+   for(const name of stores){
+    const req=tx.objectStore(name).getAll();
+    req.onsuccess=()=>{data[name]=req.result as unknown[];};
+    req.onerror=()=>{try{tx.abort();}catch{};};
+   }
+   tx.oncomplete=()=>resolve({format:"SPARK-BACKUP",schemaVersion:2,exportedAt,projects:data.projects as Project[],clients:data.clients as Client[],opportunities:data.opportunities as Opportunity[],sites:data.sites as Site[],scenarios:data.scenarios as FinancialScenario[],checklists:data.checklists as RegulatoryChecklist[],reports:data.reports as ConsultingReport[],principalCompanies:data.principalCompanies as PrincipalCompany[],mandates:data.mandates as Mandate[]});
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Workspace backup snapshot transaction aborted."));
+  });
+ }finally{db.close();}
+ if(!validBackup(backup))throw new Error("Stored workspace records or relationships failed validation; a complete verified backup was not produced.");
+ return backup;
+}
+
+export async function restoreWorkspaceBackup(backup:BackupV2):Promise<void>{
+ if(!validBackup(backup)||backup.schemaVersion!==2)throw new TypeError("Complete workspace backup is invalid.");
+ const db=await open();
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction([...stores],"readwrite");
+   for(const name of stores)tx.objectStore(name).clear();
+   const values:Record<StoreName,unknown[]>={projects:backup.projects,clients:backup.clients,opportunities:backup.opportunities,sites:backup.sites,scenarios:backup.scenarios,checklists:backup.checklists,reports:backup.reports,principalCompanies:backup.principalCompanies,mandates:backup.mandates};
+   for(const name of stores)for(const value of values[name])tx.objectStore(name).put(value);
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Workspace restore transaction aborted."));
+  });
+ }finally{db.close();}
+}
+
+
+export const allPrincipalCompanies = () => all<PrincipalCompany>("principalCompanies");
+export const allMandates = () => all<Mandate>("mandates");
+
+export async function putPrincipalCompany(value:PrincipalCompany):Promise<void> {
+ if(!validPrincipalCompany(value))throw new TypeError("Principal company record is invalid.");
+ const db=await open();
+ try {
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction("principalCompanies","readwrite"),store=tx.objectStore("principalCompanies");
+   const req=store.getAll();
+   req.onsuccess=()=>{const existing=req.result as PrincipalCompany[];if(existing.some(x=>x.id!==value.id)){try{tx.abort();}catch{};return;}store.put(value);};
+   req.onerror=()=>{try{tx.abort();}catch{};};
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Only one principal company is allowed in the active workspace."));
+  });
+ } finally {db.close();}
+}
+
+export async function putMandate(value:Mandate):Promise<void> {
+ if(!validMandate(value))throw new TypeError("Mandate record is invalid.");
+ const db=await open();
+ try {
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction(["mandates","principalCompanies","projects"],"readwrite");
+   const companyReq=tx.objectStore("principalCompanies").getAll();
+   const projectReq=tx.objectStore("projects").getAll();
+   let companyReady=false,projectsReady=false,companies:PrincipalCompany[]=[],projects:Project[]=[];
+   const validate=()=>{if(!companyReady||!projectsReady)return;const company=companies.find(x=>x.id===value.principalCompanyId);const errors=validateMandateRelations(value,new Set(companies.map(x=>x.id)),new Set(projects.map(x=>x.id)));const approvalRequired=["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(value.status);const executionRequired=["EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(value.status);if(errors.length||!company||!validPrincipalCompany(company)||(approvalRequired&&!hasVerifiedSignatory(company,value.approvedAt!,"APPROVE_MANDATE",value.approvedBySignatoryId))||(executionRequired&&!hasVerifiedSignatory(company,value.executedAt!,"EXECUTE_MANDATE",value.executedBySignatoryId))){try{tx.abort();}catch{};return;}tx.objectStore("mandates").put(value);};
+   companyReq.onsuccess=()=>{companies=companyReq.result as PrincipalCompany[];companyReady=true;validate();};
+   projectReq.onsuccess=()=>{projects=projectReq.result as Project[];projectsReady=true;validate();};
+   companyReq.onerror=()=>{try{tx.abort();}catch{};};
+   projectReq.onerror=()=>{try{tx.abort();}catch{};};
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Mandate references an unavailable company or project."));
+  });
+ } finally {db.close();}
+}
+
+export async function transitionMandateStatus(id:string,next:MandateStatus,now=new Date().toISOString()):Promise<Mandate> {
+ const db=await open();
+ try {
+  return await new Promise<Mandate>((resolve,reject)=>{
+   const tx=db.transaction(["mandates","principalCompanies"],"readwrite"),store=tx.objectStore("mandates");
+   let updated:Mandate|undefined,failure:Error|undefined,current:Mandate|undefined;
+   const req=store.get(id);
+   req.onsuccess=()=>{
+    current=req.result as Mandate|undefined;
+    if(!current){failure=new Error("Mandate not found: "+id);tx.abort();return;}
+    if(!validMandate(current)){failure=new Error("Stored mandate record is invalid.");tx.abort();return;}
+    if(!canTransitionMandateStatus(current.status,next)){failure=new Error("Invalid mandate transition: "+current.status+" -> "+next);tx.abort();return;}
+    if(next==="APPROVED"||next==="EXECUTED"){const companyReq=tx.objectStore("principalCompanies").get(current.principalCompanyId);companyReq.onsuccess=()=>{const company=companyReq.result as PrincipalCompany|undefined;const action=next==="APPROVED"?"APPROVE_MANDATE":"EXECUTE_MANDATE";const at=next==="APPROVED"?current!.approvedAt:current!.executedAt;const signerId=next==="APPROVED"?current!.approvedBySignatoryId:current!.executedBySignatoryId;if(!company||!validPrincipalCompany(company)||!at||!hasVerifiedSignatory(company,at,action,signerId)){failure=new Error("Verified company signatory evidence for the required action is missing.");tx.abort();return;}continueTransition();};companyReq.onerror=()=>{failure=new Error("Could not verify company signatory evidence.");tx.abort();return;};return;}
+    continueTransition();
+   };
+   const continueTransition=()=>{
+    if(!current){failure=new Error("Mandate not found.");tx.abort();return;}
+    if(["APPROVED","EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(next)&&(!current.approvalEvidenceRef||!current.approvedAt||!current.approvedBySignatoryId)){failure=new Error("Company approval evidence is required before this transition.");tx.abort();return;}
+    if(["EXECUTED","ACTIVE","SUSPENDED","COMPLETED","TERMINATED","EXPIRED"].includes(next)&&(!current.executedEvidenceRef||!current.executedAt||!current.executedBySignatoryId)){failure=new Error("Executed governing-instrument evidence is required before this transition.");tx.abort();return;}
+    updated={...current,status:next,statusHistory:[...current.statusHistory,{from:current.status,to:next,at:now}],updatedAt:now};
+    store.put(updated);
+   };
+   req.onerror=()=>{failure=req.error??new Error("Could not read mandate.");tx.abort();};
+   tx.oncomplete=()=>updated?resolve(updated):reject(new Error("Mandate transition completed without a result."));
+   tx.onerror=()=>{failure??=tx.error??new Error("Mandate transition failed.");};
+   tx.onabort=()=>reject(failure??tx.error??new Error("Mandate transition aborted."));
+  });
+ } finally {db.close();}
+}
+
 
 /** Applies an allowed opportunity status transition in a single IndexedDB transaction. */
 export async function transitionOpportunityStatus(
