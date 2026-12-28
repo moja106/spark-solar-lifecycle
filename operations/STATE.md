@@ -12,6 +12,7 @@
 - Research master: `missions/SPARK-FOUNDATION-001/01-RESEARCH-MASTER.md`
 - Iran legal research plan: `missions/SPARK-FOUNDATION-001/02-IRAN-LEGAL-RESEARCH.md`
 - Requirements baseline: `requirements/REQUIREMENTS-BASELINE.md`
+- Provisional measurable acceptance criteria: `requirements/ACCEPTANCE-CRITERIA.md`
 - Lifecycle use-case map: `discovery/LIFECYCLE-USE-CASE-MAP.md`
 - Initial findings: `research/INITIAL-FINDINGS-AND-GAPS.md`
 - Technology/offline/GIS screening: `research/TECHNOLOGY-OFFLINE-GIS-RESEARCH.md`
@@ -57,7 +58,7 @@
 
 - Candidate actors and 14 lifecycle stages are mapped, but not validated through stakeholder interviews.
 - Candidate end-to-end scenarios include project screening, site due diligence, feasibility, legal obligations, construction/commissioning, O&M and offline recovery.
-- Requirements baseline is provisional; measurable acceptance thresholds and owner acceptance remain pending.
+- Requirements baseline is provisional. A first measurable acceptance-criteria draft now exists in `requirements/ACCEPTANCE-CRITERIA.md`; target-device/browser thresholds and owner acceptance remain pending.
 - ADR-SPARK-004/005 record owner-confirmed platform/offline constraints. ADR-SPARK-007–010 remain deferred.
 - Modular monolith remains a candidate, not an approved architecture decision.
 
