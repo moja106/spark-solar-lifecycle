@@ -1,5 +1,5 @@
 import{describe,expect,it}from"vitest";
-import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario}from"./consulting";
+import{validClient,validOpportunity,validSite,validScenario,emptyWorkspace,validateWorkspaceRelations,canTransitionOpportunityStatus,type Client,type Opportunity,type Site,type FinancialScenario,type PrincipalCompany,type Mandate,validPrincipalCompany,validMandate,canTransitionMandateStatus,validateMandateRelations}from"./consulting";
 const now="2026-12-28T00:00:00.000Z";
 const client:Client={id:"c1",kind:"INVESTOR",name:"Investor A",notes:"",createdAt:now,updatedAt:now};
 const opportunity:Opportunity={id:"o1",clientId:"c1",title:"Solar investment",kind:"INVESTMENT",status:"NEW",notes:"",createdAt:now,updatedAt:now};
@@ -16,4 +16,14 @@ it("enforces explicit opportunity lifecycle transitions",()=>{expect(canTransiti
 it("requires paired conversion project ID and timestamp",()=>{expect(validOpportunity({...opportunity,status:"WON",convertedProjectId:"p1",convertedAt:now})).toBe(true);expect(validOpportunity({...opportunity,status:"WON",convertedProjectId:"p1"})).toBe(false);expect(validOpportunity({...opportunity,status:"WON",convertedAt:now})).toBe(false)});
 it("validates the recorded opportunity status history",()=>{expect(validOpportunity({...opportunity,status:"WON",statusHistory:[{from:"PROPOSAL",to:"WON",at:now}]})).toBe(true);expect(validOpportunity({...opportunity,status:"WON",statusHistory:[{from:"NEW",to:"WON",at:now}]})).toBe(false)});
 it("detects an orphaned converted-project reference",()=>{const w=emptyWorkspace();w.clients=[client];w.opportunities=[{...opportunity,status:"WON",convertedProjectId:"missing",convertedAt:now}];expect(validateWorkspaceRelations(w,new Set())).toHaveLength(1)});
+});
+
+describe("principal-company mandate domain",()=>{
+ const company:PrincipalCompany={id:"principal-1",legalName:"Solar Principal Co.",jurisdiction:"IR",address:"Tehran",notes:"",createdAt:now,updatedAt:now};
+ const mandate:Mandate={id:"m1",principalCompanyId:"principal-1",title:"Solar lifecycle advisory",instrumentType:"CONSULTING_SERVICES",objective:"Research and coordinate lifecycle work",status:"DRAFT",effectiveFrom:now,revision:1,projectIds:["p1","p2"],scopeItems:[{service:"SITE_SCREENING",included:true,description:"Screen candidate sites",deliverable:"Site screening report",acceptanceCriteria:"Evidence-linked findings and limitations"}],excludedServices:["Contract signature"],reservedDecisions:["Investment approval","EPC award","CAPEX commitment"],authorityGrants:[],statusHistory:[],createdAt:now,updatedAt:now};
+ it("accepts a principal company and draft mandate with multiple projects",()=>{expect(validPrincipalCompany(company)).toBe(true);expect(validMandate(mandate)).toBe(true)});
+ it("rejects mandates that reference missing company or projects",()=>{expect(validateMandateRelations(mandate,new Set(),new Set(["p1","p2"]))).toHaveLength(1);expect(validateMandateRelations(mandate,new Set(["principal-1"]),new Set(["p1"]))).toHaveLength(1)});
+ it("does not grant external authority by default",()=>{expect(mandate.authorityGrants).toEqual([]);expect(validMandate({...mandate,authorityGrants:[{id:"g1",action:"SIGN_CONTRACT",scopeDescription:"All contracts",projectIds:["p1"],validFrom:now,evidenceReference:"",grantorAuthorityEvidenceRef:"",status:"ACTIVE"}]})).toBe(false)});
+ it("requires approval and execution evidence for approved or active mandates",()=>{expect(validMandate({...mandate,status:"APPROVED"})).toBe(false);expect(validMandate({...mandate,status:"EXECUTED",approvalEvidenceRef:"doc-approval",approvedAt:now})).toBe(false);expect(validMandate({...mandate,status:"ACTIVE",approvalEvidenceRef:"doc-approval",approvedAt:now,executedEvidenceRef:"signed-contract",executedAt:now})).toBe(true)});
+ it("enforces the mandate lifecycle and prevents terminal-state reopening",()=>{expect(canTransitionMandateStatus("DRAFT","UNDER_REVIEW")).toBe(true);expect(canTransitionMandateStatus("UNDER_REVIEW","APPROVED")).toBe(true);expect(canTransitionMandateStatus("DRAFT","ACTIVE")).toBe(false);expect(canTransitionMandateStatus("TERMINATED","ACTIVE")).toBe(false)});
 });
