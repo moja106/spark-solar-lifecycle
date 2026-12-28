@@ -1,5 +1,5 @@
 import type { Client, Opportunity, OpportunityStatus, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport } from "./consulting";
-import { canTransitionOpportunityStatus } from "./consulting";
+import { canTransitionOpportunityStatus, validOpportunity } from "./consulting";
 import type { Project } from "./domain";
 import { validProject } from "./domain";
 
@@ -89,6 +89,11 @@ export async function transitionOpportunityStatus(
         const current = request.result as Opportunity | undefined;
         if (!current) {
           failure = new Error("Opportunity not found: " + opportunityId);
+          tx.abort();
+          return;
+        }
+        if (!validOpportunity(current)) {
+          failure = new Error("Stored opportunity record is invalid.");
           tx.abort();
           return;
         }
