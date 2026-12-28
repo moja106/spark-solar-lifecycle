@@ -1,7 +1,7 @@
 import type { Client, Opportunity, OpportunityStatus, Site, FinancialScenario, RegulatoryChecklist, ConsultingReport, PrincipalCompany, Mandate, MandateStatus } from "./consulting";
 import { canTransitionOpportunityStatus, validOpportunity, validPrincipalCompany, validMandate, validateMandateRelations, canTransitionMandateStatus } from "./consulting";
-import type { Project } from "./domain";
-import { validProject } from "./domain";
+import type { Project, BackupV2 } from "./domain";
+import { validProject, validBackup } from "./domain";
 
 const DB = "spark-local";
 const VERSION = 3;
@@ -70,6 +70,54 @@ export const allSites = () => all<Site>("sites");
 export const allScenarios = () => all<FinancialScenario>("scenarios");
 export const allChecklists = () => all<RegulatoryChecklist>("checklists");
 export const allReports = () => all<ConsultingReport>("reports");
+
+export async function exportWorkspaceBackup(exportedAt=new Date().toISOString()):Promise<BackupV2>{
+ const [projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates]=await Promise.all([
+  all<Project>("projects"),all<Client>("clients"),all<Opportunity>("opportunities"),all<Site>("sites"),all<FinancialScenario>("scenarios"),all<RegulatoryChecklist>("checklists"),all<ConsultingReport>("reports"),all<PrincipalCompany>("principalCompanies"),all<Mandate>("mandates")
+ ]);
+ return {format:"SPARK-BACKUP",schemaVersion:2,exportedAt,projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates};
+}
+
+export async function restoreWorkspaceBackup(backup:BackupV2):Promise<void>{
+ if(!validBackup(backup)||backup.schemaVersion!==2)throw new TypeError("Complete workspace backup is invalid.");
+ const db=await open();
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction([...stores],"readwrite");
+   for(const name of stores)tx.objectStore(name).clear();
+   const values:Record<StoreName,unknown[]>={projects:backup.projects,clients:backup.clients,opportunities:backup.opportunities,sites:backup.sites,scenarios:backup.scenarios,checklists:backup.checklists,reports:backup.reports,principalCompanies:backup.principalCompanies,mandates:backup.mandates};
+   for(const name of stores)for(const value of values[name])tx.objectStore(name).put(value);
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Workspace restore transaction aborted."));
+  });
+ }finally{db.close();}
+}
+
+
+export async function exportWorkspaceBackup(exportedAt=new Date().toISOString()):Promise<BackupV2>{
+ const [projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates]=await Promise.all([
+  all<Project>("projects"),all<Client>("clients"),all<Opportunity>("opportunities"),all<Site>("sites"),all<FinancialScenario>("scenarios"),all<RegulatoryChecklist>("checklists"),all<ConsultingReport>("reports"),all<PrincipalCompany>("principalCompanies"),all<Mandate>("mandates")
+ ]);
+ return {format:"SPARK-BACKUP",schemaVersion:2,exportedAt,projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates};
+}
+
+export async function restoreWorkspaceBackup(backup:BackupV2):Promise<void>{
+ if(!validBackup(backup)||backup.schemaVersion!==2)throw new TypeError("Complete workspace backup is invalid.");
+ const db=await open();
+ try{
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction([...stores],"readwrite");
+   for(const name of stores)tx.objectStore(name).clear();
+   const values:Record<StoreName,unknown[]>={projects:backup.projects,clients:backup.clients,opportunities:backup.opportunities,sites:backup.sites,scenarios:backup.scenarios,checklists:backup.checklists,reports:backup.reports,principalCompanies:backup.principalCompanies,mandates:backup.mandates};
+   for(const name of stores)for(const value of values[name])tx.objectStore(name).put(value);
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Workspace restore transaction aborted."));
+  });
+ }finally{db.close();}
+}
+
 
 export const allPrincipalCompanies = () => all<PrincipalCompany>("principalCompanies");
 export const allMandates = () => all<Mandate>("mandates");

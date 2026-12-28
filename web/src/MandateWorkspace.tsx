@@ -41,7 +41,7 @@ export function MandateWorkspace(){
   setProjects(ps);
   if(primary)setCompanyForm({legalName:primary.legalName,registrationNumber:primary.registrationNumber??"",nationalId:primary.nationalId??"",address:primary.address,primaryContactName:primary.primaryContactName??"",primaryContactRole:primary.primaryContactRole??"",phone:primary.phone??"",email:primary.email??"",notes:primary.notes});
  }
- useEffect(()=>{void refresh().catch(e=>setMessage("بارگذاری مأموریت ناموفق بود: "+String(e)));},[]);
+ useEffect(()=>{const onRestored=()=>{void refresh().catch(e=>setMessage("بارگذاری مأموریت ناموفق بود: "+String(e)));};void onRestored();window.addEventListener("spark-workspace-restored",onRestored);return()=>window.removeEventListener("spark-workspace-restored",onRestored);},[]);
 
  async function saveCompany(e:FormEvent){
   e.preventDefault();if(!companyForm.legalName.trim())return;

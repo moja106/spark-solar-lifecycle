@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { allProjects, putProject, putProjects } from "./database";
 import { checksum, stages, validBackup } from "./domain";
-import type { Project, Stage, Backup } from "./domain";
+import type { Project, Stage } from "./domain";
 import {
   allClients, allOpportunities, allSites, putClient, putOpportunity, putSite,
-  transitionOpportunityStatus, convertOpportunityToProject
+  transitionOpportunityStatus, convertOpportunityToProject, exportWorkspaceBackup, restoreWorkspaceBackup
 } from "./consulting-database";
 import {
   canTransitionOpportunityStatus
@@ -364,17 +364,17 @@ export default function App() {
   async function exportData() {
     setBusy(true);
     try {
-      const backup: Backup = { format: "SPARK-BACKUP", schemaVersion: 1, exportedAt: new Date().toISOString(), projects };
+      const backup = await exportWorkspaceBackup();
       const raw = JSON.stringify(backup, null, 2);
       const sum = await checksum(raw);
       const blob = new Blob([JSON.stringify({ ...backup, checksum: sum }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "spark-projects-backup-v1.json";
+      anchor.download = "spark-workspace-backup-v2.json";
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus("پشتیبان پروژه‌ها صادر شد؛ SHA-256: " + sum);
+      setStatus("پشتیبان کامل فضای کاری صادر شد؛ SHA-256: " + sum);
     } catch (error) {
       setStatus("خطا در پشتیبان‌گیری: " + String(error));
     } finally {
@@ -393,9 +393,16 @@ export default function App() {
       const { checksum: sum, ...backup } = record;
       if (typeof sum !== "string" || !validBackup(backup)) throw new Error("نسخه پشتیبان نامعتبر است");
       if (await checksum(JSON.stringify(backup, null, 2)) !== sum) throw new Error("کنترل SHA-256 ناموفق بود؛ داده‌ای وارد نشد");
-      await putProjects(backup.projects);
+      if (backup.schemaVersion === 1) {
+        await putProjects(backup.projects);
+        setStatus("پشتیبان قدیمی پروژه‌ها وارد شد؛ سایر داده‌های فضای کاری در این فایل وجود ندارند.");
+      } else {
+        if (!window.confirm("بازیابی کامل، تمام داده‌های فعلی فضای کاری این دستگاه را با محتوای فایل جایگزین می‌کند. ادامه می‌دهید؟")) return;
+        await restoreWorkspaceBackup(backup);
+        window.dispatchEvent(new Event("spark-workspace-restored"));
+        setStatus("بازیابی کامل فضای کاری با کنترل SHA-256 و تراکنش اتمیک انجام شد.");
+      }
       await refresh();
-      setStatus("ورود پشتیبان پروژه‌ها با کنترل checksum انجام شد؛ رکوردهای هم‌شناسه جایگزین می‌شوند.");
     } catch (error) {
       setStatus("ورود ناموفق: " + String(error));
     } finally {
@@ -554,7 +561,7 @@ export default function App() {
       </div>
 
       <footer className="status"><span>{status}</span><span>{projects.length.toLocaleString("fa-IR")} پروژه · {clients.length.toLocaleString("fa-IR")} طرف مرتبط در این دستگاه</span></footer>
-      <p className="disclaimer">پشتیبان فعلی فقط پروژه‌ها را صادر و بازیابی می‌کند؛ هنوز پشتیبان کامل فضای کاری نیست. ارزیابی GIS، محاسبات انرژی، وضعیت جاری قوانین و مدل مالی توسعه‌یافته در این برش پیاده‌سازی نشده‌اند.</p>
+      <p className="disclaimer">پشتیبان نسخه ۲ کل فضای کاری شامل پروژه‌ها، طرف‌ها، فرصت‌ها، سایت‌ها، سناریوها، چک‌لیست‌ها، گزارش‌ها، شرکت اصلی و مأموریت‌ها را پوشش می‌دهد. فایل‌های نسخه ۱ فقط پروژه‌ها را شامل می‌شوند. ارزیابی GIS، محاسبات انرژی، وضعیت جاری قوانین و مدل مالی توسعه‌یافته در این برش پیاده‌سازی نشده‌اند.</p>
     </main>
   );
 }
