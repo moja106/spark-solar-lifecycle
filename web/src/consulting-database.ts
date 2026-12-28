@@ -102,7 +102,7 @@ export async function transitionOpportunityStatus(
           tx.abort();
           return;
         }
-        updated = { ...current, status: nextStatus, updatedAt: now };
+        updated = { ...current, status: nextStatus, statusHistory: [...(current.statusHistory ?? []), { from: current.status, to: nextStatus, at: now }], updatedAt: now };
         store.put(updated);
       };
       request.onerror = () => {
