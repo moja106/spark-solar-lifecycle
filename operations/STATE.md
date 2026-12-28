@@ -371,3 +371,41 @@ The new charter, research plan, requirements extension and domain model are rese
 - Dependency installation, `npm test`, `npm run build` and artifact upload all succeeded.
 - All 16 unit tests passed; the TypeScript/Vite production build completed.
 - The result confirms the current PR head before this operational note. This note is documentation-only; a subsequent CI run is required to verify the resulting new exact head.
+
+
+## SPARK-EXEC-004 — CRM lifecycle and transactional project conversion — 2026-12-28
+
+### Previous verified baseline
+- GitHub Actions run `52288335928` (run #48) completed SUCCESS on exact pre-CRM head `dcddc7da3bb29cbcff56a6c1dfada43a3bca7484`.
+- Dependency installation, all 16 unit tests, TypeScript/Vite production build and artifact upload succeeded.
+- This is the verified pre-CRM Web baseline; the CRM increment below still requires its own CI result.
+
+### CRM implementation increment
+- Client form now supports create and edit with kind, phone, email and notes.
+- Opportunity form now supports create and edit with client relationship, opportunity kind, target MWp and notes.
+- Opportunity status changes use an explicit transition graph; WON and LOST are terminal states. Status transitions are appended to `statusHistory`.
+- WON opportunities can be converted into projects. Conversion creates a stable project ID, preserves client/opportunity origin, writes conversion timestamp and updates the opportunity record in one IndexedDB read/write transaction spanning `opportunities`, `clients` and `projects`. Duplicate conversion, missing client and project-ID collision abort the transaction.
+- Converted opportunities are read-only in the CRM UI; project editing continues through the project register.
+- Project domain/schema now support optional `clientId` and `opportunityId` provenance without invalidating legacy projects.
+- Consulting workspace schema now constrains discount rate to `[0, 1)`, requires paired conversion ID/timestamp and describes status history.
+- Removed a pre-existing literal trailing escape that made the consulting workspace JSON Schema invalid JSON; the schema was parsed successfully after correction.
+
+### Main implementation commits
+- `67f56d530c783a96358e30d04fb8d8b0ef6460f0` — opportunity conversion metadata and lifecycle semantics.
+- `b3362b768a8a3f9807853a060d6d1b26206cf9c0` — project provenance fields.
+- `afd91d238c5a517ade031d7e294493c341713ba6` — workspace schema rate/conversion constraints.
+- `21a14ae4393b3e4243f8ba25d15f2f7b17ee87df` — project schema provenance.
+- `8caff492d6b7f16c46222c70a6abc5ec654e132c` — transactional opportunity status and conversion repository methods.
+- `a4272d3965b539b202c590870632bbc4a1e10922` — transition, conversion and relationship regression tests.
+- `27bcdf5eb4e78924348916384728340451784b42` — corrected invalid trailing escape in workspace schema.
+- `a6c15db54a1be6b5c546e1b4baf87bf9d0e7a2f6`, `bf515e66796b908f67e1cda1caf39607dddd5801`, `5948948838686ee29fea819119e5edbcdd2c9b4d` — status history model, persistence and edit preservation.
+- `5468071cb011ff661021ccad1b5740d9fd62603f`, `6f00936eb38f59ba3890b0c474efcbc9214e8a81`, `7474f6b32f2701dd13a73c12b0537ace9da35dcd` — status-history validation, schema and tests.
+- `7dd2039e1e268dba35676ec39a23594d214dddfe` — validate stored opportunity before transition.
+- `8b742990f5ca20dc9d882deddd9d4b4626f55477` — project provenance tests.
+- `3dc3cbb48bd6ae2b5b6c62505a64b6db3bf22817` — client/opportunity editing, status controls and project conversion UI.
+
+### Verification state and limitations
+- CRM code and regression tests are IMPLEMENTED; no CI result for the latest CRM head has yet been recorded in this checkpoint.
+- IndexedDB transaction behavior still requires browser integration tests for successful conversion, duplicate conversion, missing-client rollback, ID collision rollback and persistence after reload.
+- No claim is made for browser E2E, full workspace backup/restore, offline browser runtime, Android or owner acceptance.
+- Existing backup UI remains project-only and must not be described as a complete workspace backup.
