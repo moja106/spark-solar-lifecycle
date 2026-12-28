@@ -12,6 +12,8 @@
     "locationNote": {"type":"string"},
     "capacityMWp": {"type":["number","null"],"exclusiveMinimum":0},
     "technology": {"type":"string","minLength":1},
+    "clientId": {"type":"string","minLength":1},
+    "opportunityId": {"type":"string","minLength":1},
     "stage": {"enum":["OPPORTUNITY","RESOURCE_ASSESSMENT","REGIONAL_SCREENING","SITE_DUE_DILIGENCE","GRID_FEASIBILITY","TECHNICAL_FEASIBILITY","LEGAL_PERMITS","FINANCIAL_FEASIBILITY","PROCUREMENT_EPC","CONSTRUCTION","COMMISSIONING","OPERATIONS_MAINTENANCE","REPOWERING","DECOMMISSIONING"]},
     "createdAt": {"type":"string","format":"date-time"},
     "updatedAt": {"type":"string","format":"date-time"}
