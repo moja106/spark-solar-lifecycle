@@ -230,6 +230,9 @@
           "minimum": -180,
           "maximum": 180
         },
+        "coordinateReferenceSystem": {
+          "const": "EPSG:4326"
+        },
         "areaHectares": {
           "type": "number",
           "exclusiveMinimum": 0
