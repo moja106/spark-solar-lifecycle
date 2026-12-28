@@ -210,3 +210,18 @@ Earlier state text said that no successful rerun had been observed. That stateme
 4. Implement native Android baseline and align Web domain contracts.
 5. Establish reproducible Android build/test and browser E2E/offline CI.
 6. Continue supplier, financing, grid and GIS data research with explicit source licensing and provenance.
+
+
+### Mission expansion artifacts — subsequent checkpoint
+- Iran market value-chain map: `discovery/IRAN-SOLAR-BUSINESS-VALUE-CHAIN.md` — commit `fc3632f7d11dc6d8f1bcf83342a7b2e24733cd13`.
+- Initial Iran market research snapshot: `research/IRAN-MARKET-RESEARCH-SNAPSHOT-2026-12-28.md` — initial commit `b42695265df7255e4d4e084fbdcbfb245ebfa0f0`; Article 16/bylaw expansion commit `93ace0b1a4b7c6f0de85d178696422ddcecd6b46`.
+- Evidence register SPK-EV-021–024: commit `28178ee0f62dcb97ef06dc07769475f7e28fa9f9`; SPK-EV-025–026: commit `eaf51662cb154730246b74aa878f112217582453`.
+- Iran ecosystem product requirements extension: `requirements/IRAN-ECOSYSTEM-PRODUCT-REQUIREMENTS.md` — commit `2d78d52ebb88d3134d5bdfd85d7303d3854037b7`.
+- Expanded domain model: `architecture/DOMAIN-MODEL-IRAN-ECOSYSTEM.md` — commit `201a5762de6c1d72eeb9d277b4cf5d8d07a46044`.
+- Canonical Issue #1 title/body updated to SPARK-IRAN-ECOSYSTEM-001; checkpoint comment ID `8144407078`.
+
+### Additional legal research caution
+Secondary legal-text aggregators reproduce Article 16 of the Knowledge-Based Production Leap Law and the 1401/05/26 implementing bylaw (including an 1401/08/15 amendment lead). The reproduced text identifies industrial demand above 1 MW and a staged renewable procurement obligation. These are not yet official-source verified; current applicability, amendments and the exact annual compliance schedule remain open. The period-specific October 1405 tariff report must not be conflated with the underlying statutory obligation.
+
+### Implementation status unchanged
+The new charter, research plan, requirements extension and domain model are research/design artifacts. They do not add CRM, site GIS, financial calculation, legal workflow, procurement, EPC or O&M application functionality. No Android app has been created yet. The next implementation sprint must deliver the first linked consultant workflow, not another disconnected documentation-only prototype.
