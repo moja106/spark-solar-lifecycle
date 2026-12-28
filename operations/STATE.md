@@ -79,3 +79,38 @@ GAOE main baseline observed in prior repository state: `c14dbe4c6b8aee92c8bba1df
 ## Explicit non-claims
 
 No legal opinion, current tariff database, bankable yield estimate, site approval, GIS engine, engineering calculator, Android APK, static Web release, production deployment, backup/restore test or owner acceptance is claimed.
+
+
+## SPARK-EXEC-002 execution checkpoint — 2026-12-28
+
+### Research and architecture artifacts added
+- Comparative stack evaluation: research/ARCHITECTURE-STACK-EVALUATION.md (commit 10c9fb841e6c81c9b23d2f342ed7cb903857fdfb).
+- Proposed ADR-SPARK-011: architecture/ADR-SPARK-011-PLATFORM-BASELINE.md (commit a4660480efe8c33ba50992442d41b9655b568558).
+- Initial domain model: architecture/DOMAIN-MODEL-BASELINE.md (commit a2b04a1fcb7df96b41cde4fa771522ccc4886c53).
+- Evidence register extended with SPK-EV-013 through SPK-EV-017 (commit bfb441544ca902bf9dc323f90b122a2ba8101046).
+
+### Web implementation prototype
+- Static Web source created under web/.
+- Features implemented in source: Persian RTL interface; Day/Night themes; project create/list/search/edit; IndexedDB persistence; version-1 JSON backup export/import; SHA-256 integrity check; service-worker application-shell caching; static Vite build configuration.
+- Canonical JSON Schema contracts added at contracts/project.schema.json and contracts/backup.schema.json.
+- Web setup and operational limitations documented at web/README.md.
+- Domain/backup contract tests added at web/src/domain.test.ts.
+- CI workflow added at .github/workflows/web-ci.yml.
+
+### Verification status
+- GitHub Actions run 52255587174 on commit c02a8ed5711a9275cc720212562589713757f1f8 was executed.
+- Observed result: FAILED at npm install; npm reported an internal Arborist error, "Cannot read properties of null (reading 'edgesOut')". Test and build steps were skipped. This is an environment/package-manager failure signal, not evidence that application tests passed or failed.
+- Workflow was subsequently updated to use Node 24, whose bundled npm line includes the upstream Arborist fix reported in npm/cli issue 9787. A successful rerun has not yet been observed.
+- No production build artifact, deployed Web application, APK/AAB, Android runtime test, offline browser test, backup/restore end-to-end test or owner acceptance is claimed.
+
+### Architecture governance
+- ADR-SPARK-011 remains PROPOSED. The stack evaluation recommends native Kotlin/Jetpack Compose + Room for Android and TypeScript/React/Vite + IndexedDB for Web, with shared JSON contracts and conformance fixtures.
+- This is not an owner-approved final architecture. Android production implementation and GIS renderer selection remain gated on owner decision and representative prototypes.
+- The current Web implementation is a prototype of the static-Web option, not a released product.
+
+### Immediate next actions
+1. Resolve and observe successful Web dependency installation, unit tests and production build in GitHub Actions.
+2. Add browser-level persistence/offline/backup tests and verify static deployment behavior.
+3. Obtain owner decision on ADR-SPARK-011 before committing the Android implementation stack.
+4. Prototype Android Room migration/backup and representative GIS data handling.
+5. Continue authoritative Iranian legal instrument, tariff and grid-code acquisition; no current legal/tariff claim is accepted.
