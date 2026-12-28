@@ -144,3 +144,16 @@ No legal opinion, current tariff database, bankable yield estimate, site approva
 - G7 release: not passed; no Android package or deployed Web release.
 
 No product completion, legal verification, architecture approval or owner acceptance is claimed.
+
+
+## Owner architecture decision — 2026-12-28
+
+The mission owner explicitly approved ADR-SPARK-011 Option A as the provisional platform implementation baseline.
+
+- Android: Kotlin + Jetpack Compose + Room/SQLite.
+- Static Web: TypeScript + React + Vite + IndexedDB + service worker.
+- Shared semantics: versioned JSON Schema, canonical fixtures and cross-platform conformance tests.
+- GIS: OpenLayers remains a Web candidate; Android renderer, GeoPackage/raster and offline basemap support remain subject to prototype verification.
+- Core single-user workflows remain local-first; backend/synchronization is not mandatory.
+
+Decision scope is limited to accepting the platform baseline for implementation and validation. It does not certify performance, security, GIS capability, legal/engineering correctness, production readiness or release acceptance. All prototype and verification gates remain open.
