@@ -72,10 +72,24 @@ export const allChecklists = () => all<RegulatoryChecklist>("checklists");
 export const allReports = () => all<ConsultingReport>("reports");
 
 export async function exportWorkspaceBackup(exportedAt=new Date().toISOString()):Promise<BackupV2>{
- const [projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates]=await Promise.all([
-  all<Project>("projects"),all<Client>("clients"),all<Opportunity>("opportunities"),all<Site>("sites"),all<FinancialScenario>("scenarios"),all<RegulatoryChecklist>("checklists"),all<ConsultingReport>("reports"),all<PrincipalCompany>("principalCompanies"),all<Mandate>("mandates")
- ]);
- return {format:"SPARK-BACKUP",schemaVersion:2,exportedAt,projects,clients,opportunities,sites,scenarios,checklists,reports,principalCompanies,mandates};
+ const db=await open();
+ let backup:BackupV2;
+ try{
+  backup=await new Promise<BackupV2>((resolve,reject)=>{
+   const tx=db.transaction([...stores],"readonly");
+   const data={} as Record<StoreName,unknown[]>;
+   for(const name of stores){
+    const req=tx.objectStore(name).getAll();
+    req.onsuccess=()=>{data[name]=req.result as unknown[];};
+    req.onerror=()=>{try{tx.abort();}catch{};};
+   }
+   tx.oncomplete=()=>resolve({format:"SPARK-BACKUP",schemaVersion:2,exportedAt,projects:data.projects as Project[],clients:data.clients as Client[],opportunities:data.opportunities as Opportunity[],sites:data.sites as Site[],scenarios:data.scenarios as FinancialScenario[],checklists:data.checklists as RegulatoryChecklist[],reports:data.reports as ConsultingReport[],principalCompanies:data.principalCompanies as PrincipalCompany[],mandates:data.mandates as Mandate[]});
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error??new Error("Workspace backup snapshot transaction aborted."));
+  });
+ }finally{db.close();}
+ if(!validBackup(backup))throw new Error("Stored workspace records or relationships failed validation; a complete verified backup was not produced.");
+ return backup;
 }
 
 export async function restoreWorkspaceBackup(backup:BackupV2):Promise<void>{
