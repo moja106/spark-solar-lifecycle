@@ -28,8 +28,15 @@ describe("transparent financial screening engine", () => {
     expect(result.discountedPaybackYears).toBeGreaterThan(4);
     expect(result.discountedPaybackYears).toBeLessThan(5);
   });
-  it("returns null payback and IRR when cash flows never recover CAPEX", () => {
+  it("reports a mathematically valid negative IRR even when payback is not reached", () => {
     const result = calculateFinancialScenario({ ...base, annualGenerationKWh: 1, projectLifeYears: 2 });
+    expect(result.irr).not.toBeNull();
+    expect(result.irr!).toBeCloseTo(-0.894875078, 8);
+    expect(result.simplePaybackYears).toBeNull();
+    expect(result.discountedPaybackYears).toBeNull();
+  });
+  it("returns null IRR when the cash-flow series has no positive cash flow", () => {
+    const result = calculateFinancialScenario({ ...base, annualOpexIRR: 2, annualGenerationKWh: 1, projectLifeYears: 2 });
     expect(result.irr).toBeNull();
     expect(result.simplePaybackYears).toBeNull();
     expect(result.discountedPaybackYears).toBeNull();
