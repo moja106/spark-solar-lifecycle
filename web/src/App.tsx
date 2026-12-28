@@ -1,18 +1,444 @@
-import{useEffect,useMemo,useState}from"react";import type{ChangeEvent,FormEvent}from"react";import{allProjects,putProject,putProjects}from"./database";import{checksum,stages,validBackup,type Project,type Stage,type Backup}from"./domain";import{allClients,allOpportunities,putClient,putOpportunity}from"./consulting-database";import type{Client,ClientKind,Opportunity}from"./consulting";
-const labels:Record<Stage,string>={OPPORTUNITY:"فرصت و تعریف پروژه",RESOURCE_ASSESSMENT:"منبع خورشیدی و اقلیم",REGIONAL_SCREENING:"غربالگری منطقه‌ای",SITE_DUE_DILIGENCE:"ارزیابی محل",GRID_FEASIBILITY:"امکان‌سنجی شبکه",TECHNICAL_FEASIBILITY:"امکان‌سنجی فنی",LEGAL_PERMITS:"مجوزها و الزامات",FINANCIAL_FEASIBILITY:"امکان‌سنجی مالی",PROCUREMENT_EPC:"تدارکات و EPC",CONSTRUCTION:"ساخت",COMMISSIONING:"راه‌اندازی",OPERATIONS_MAINTENANCE:"بهره‌برداری و نگهداری",REPOWERING:"بازتوانی",DECOMMISSIONING:"خروج از سرویس"};
-const blank={title:"",locationNote:"",capacity:"",technology:"PV",stage:"OPPORTUNITY" as Stage};const clientKinds:ClientKind[]=["INVESTOR","LANDOWNER","INDUSTRIAL_CONSUMER","DEVELOPER","OTHER"];const clientLabels:Record<ClientKind,string>={INVESTOR:"سرمایه‌گذار",LANDOWNER:"مالک زمین",INDUSTRIAL_CONSUMER:"مصرف‌کننده صنعتی",DEVELOPER:"توسعه‌دهنده",OTHER:"سایر"};
-export default function App(){const[projects,setProjects]=useState<Project[]>([]),[clients,setClients]=useState<Client[]>([]),[opportunities,setOpportunities]=useState<Opportunity[]>([]),[clientName,setClientName]=useState(""),[clientKind,setClientKind]=useState<ClientKind>("INVESTOR"),[opportunityTitle,setOpportunityTitle]=useState(""),[selectedClient,setSelectedClient]=useState(""),[form,setForm]=useState(blank),[editing,setEditing]=useState<string|null>(null),[query,setQuery]=useState(""),[theme,setTheme]=useState<"day"|"night">("day"),[status,setStatus]=useState("در حال آماده‌سازی فضای کاری محلی…"),[busy,setBusy]=useState(false);
-async function refresh(){try{const [ps,cs,os]=await Promise.all([allProjects(),allClients(),allOpportunities()]);setProjects(ps);setClients(cs);setOpportunities(os);if(!selectedClient&&cs[0])setSelectedClient(cs[0].id);setStatus("داده‌ها از پایگاه محلی خوانده شدند.")}catch(e){setStatus("خطا در پایگاه محلی: "+String(e))}}
-useEffect(()=>{void refresh()},[]);
-const filtered=useMemo(()=>projects.filter(p=>(p.title+" "+p.locationNote+" "+p.technology+" "+labels[p.stage]).toLocaleLowerCase("fa").includes(query.toLocaleLowerCase("fa"))),[projects,query]);
-async function addClient(e:FormEvent){e.preventDefault();if(!clientName.trim())return;const now=new Date().toISOString();const v:Client={id:crypto.randomUUID(),kind:clientKind,name:clientName.trim(),notes:"",createdAt:now,updatedAt:now};setBusy(true);try{await putClient(v);setClientName("");await refresh();setSelectedClient(v.id);setStatus("پرونده مشتری ذخیره شد.")}catch(err){setStatus("ثبت مشتری ناموفق: "+String(err))}finally{setBusy(false)}}
-async function addOpportunity(e:FormEvent){e.preventDefault();if(!selectedClient||!opportunityTitle.trim()){setStatus("ابتدا مشتری و عنوان فرصت را مشخص کنید.");return}const now=new Date().toISOString();const v:Opportunity={id:crypto.randomUUID(),clientId:selectedClient,title:opportunityTitle.trim(),kind:"CONSULTING",status:"NEW",notes:"",createdAt:now,updatedAt:now};setBusy(true);try{await putOpportunity(v);setOpportunityTitle("");await refresh();setStatus("فرصت تجاری به پرونده مشتری متصل و ذخیره شد.")}catch(err){setStatus("ثبت فرصت ناموفق: "+String(err))}finally{setBusy(false)}}
-async function submit(e:FormEvent){e.preventDefault();if(!form.title.trim()){setStatus("عنوان پروژه الزامی است.");return}const n=form.capacity.trim()===""?null:Number(form.capacity);if(n!==null&&(!Number.isFinite(n)||n<=0)){setStatus("ظرفیت باید عددی بزرگ‌تر از صفر و بر حسب MWp باشد.");return}const old=projects.find(p=>p.id===editing),now=new Date().toISOString();const p:Project={id:old?.id??crypto.randomUUID(),title:form.title.trim(),jurisdiction:"IR",locationNote:form.locationNote.trim(),capacityMWp:n,technology:form.technology.trim(),stage:form.stage,createdAt:old?.createdAt??now,updatedAt:now};setBusy(true);try{await putProject(p);setForm(blank);setEditing(null);await refresh();setStatus("پروژه در حافظه محلی ذخیره شد.")}catch(err){setStatus("ذخیره‌سازی ناموفق: "+String(err))}finally{setBusy(false)}}
-async function exportData(){setBusy(true);try{const b:Backup={format:"SPARK-BACKUP",schemaVersion:1,exportedAt:new Date().toISOString(),projects};const raw=JSON.stringify(b,null,2),sum=await checksum(raw),blob=new Blob([JSON.stringify({...b,checksum:sum},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="spark-backup-v1.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus("پشتیبان صادر شد؛ SHA-256: "+sum)}catch(e){setStatus("خطا در پشتیبان‌گیری: "+String(e))}finally{setBusy(false)}}
-async function importData(e:ChangeEvent<HTMLInputElement>){const f=e.target.files?.[0];if(!f)return;setBusy(true);try{const v:unknown=JSON.parse(await f.text());if(!v||typeof v!=="object")throw new Error("ساختار فایل نامعتبر است");const r=v as Record<string,unknown>,{checksum:sum,...b}=r;if(typeof sum!=="string"||!validBackup(b))throw new Error("نسخه پشتیبان نامعتبر است");if(await checksum(JSON.stringify(b,null,2))!==sum)throw new Error("کنترل SHA-256 ناموفق بود؛ داده‌ای وارد نشد");await putProjects(b.projects);await refresh();setStatus("ورود پشتیبان با کنترل checksum انجام شد؛ رکوردهای هم‌شناسه جایگزین می‌شوند")}catch(err){setStatus("ورود ناموفق: "+String(err))}finally{setBusy(false);e.target.value=""}}
-function edit(p:Project){setEditing(p.id);setForm({title:p.title,locationNote:p.locationNote,capacity:p.capacityMWp?.toString()??"",technology:p.technology,stage:p.stage});window.scrollTo({top:0,behavior:"smooth"})}
-return <main className="shell" data-theme={theme}><header className="topbar"><div className="brand"><div className="mark">S</div><div><b>SPARK</b><small>Solar lifecycle workspace</small></div></div><div className="top-actions"><span className="offline">● فضای کاری محلی</span><button className="quiet" onClick={()=>setTheme(theme==="day"?"night":"day")}>حالت {theme==="day"?"شب":"روز"}</button></div></header>
-<section className="intro"><div><p className="eyebrow">مدیریت چرخه عمر نیروگاه خورشیدی</p><h1>فضای کاری پروژه‌ها</h1><p className="lead">ثبت و پیگیری اطلاعات پایه پروژه، بدون نیاز به اتصال دائمی به اینترنت.</p></div><span className="version">نسخه آزمایشی ۰٫۱</span></section>
-<section className="panel crm-panel"><div className="heading"><div><span className="eyebrow">CLIENTS & OPPORTUNITIES</span><h2>مشتریان و فرصت‌های تجاری <small>{clients.length.toLocaleString("fa-IR")} مشتری · {opportunities.length.toLocaleString("fa-IR")} فرصت</small></h2></div></div><div className="crm-grid"><form onSubmit={addClient}><label>نام مشتری<input required value={clientName} onChange={e=>setClientName(e.target.value)} placeholder="نام شخص یا سازمان"/></label><label>نوع مشتری<select value={clientKind} onChange={e=>setClientKind(e.target.value as ClientKind)}>{clientKinds.map(k=><option key={k} value={k}>{clientLabels[k]}</option>)}</select></label><button className="primary" disabled={busy}>ثبت مشتری</button></form><form onSubmit={addOpportunity}><label>مشتری مرتبط<select required value={selectedClient} onChange={e=>setSelectedClient(e.target.value)}><option value="">انتخاب مشتری</option>{clients.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>عنوان فرصت<input required value={opportunityTitle} onChange={e=>setOpportunityTitle(e.target.value)} placeholder="مثلاً بررسی سرمایه‌گذاری ۲ مگاواتی"/></label><button className="primary" disabled={busy||!clients.length}>ثبت فرصت تجاری</button></form></div><div className="crm-list">{opportunities.map(o=><div className="crm-row" key={o.id}><b>{o.title}</b><span>{clients.find(x=>x.id===o.clientId)?.name??"مشتری ناموجود"}</span><small>{o.status}</small></div>)}</div></section><div className="workspace"><section className="panel"><div className="heading"><div><span className="eyebrow">PROJECT RECORD</span><h2>{editing?"ویرایش پروژه":"پروژه جدید"}</h2></div><span className="step">01 / 01</span></div><form onSubmit={submit}><label>عنوان پروژه *<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="مثلاً نیروگاه خورشیدی یزد"/></label><div className="form-grid"><label>موقعیت / یادداشت محل<input value={form.locationNote} onChange={e=>setForm({...form,locationNote:e.target.value})} placeholder="استان، شهر یا توضیح محل"/></label><label>ظرفیت فرضی (MWp)<input inputMode="decimal" value={form.capacity} onChange={e=>setForm({...form,capacity:e.target.value})} placeholder="مثلاً 5"/></label><label>فناوری<input value={form.technology} onChange={e=>setForm({...form,technology:e.target.value})}/></label><label>مرحله چرخه عمر<select value={form.stage} onChange={e=>setForm({...form,stage:e.target.value as Stage})}>{stages.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></label></div><p className="note">اطلاعات واردشده، فرضیه و داده ثبت‌شده کاربر است؛ به‌معنای تأیید فنی، حقوقی یا اتصال به شبکه نیست.</p><div className="actions"><button className="primary" disabled={busy}>{editing?"ذخیره تغییرات":"ثبت پروژه"}</button>{editing&&<button type="button" className="quiet" onClick={()=>{setEditing(null);setForm(blank)}}>انصراف</button>}</div></form></section>
-<section className="panel"><div className="heading"><div><span className="eyebrow">PROJECT REGISTER</span><h2>فهرست پروژه‌ها <small>{projects.length.toLocaleString("fa-IR")}</small></h2></div><div className="tools"><button className="quiet" disabled={busy||!projects.length} onClick={()=>void exportData()}>خروجی پشتیبان</button><label className="import">ورود پشتیبان<input type="file" accept=".json,application/json" onChange={importData} disabled={busy}/></label></div></div><input className="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="جست‌وجوی عنوان، موقعیت یا مرحله…"/><div className="project-list">{filtered.length===0?<div className="empty"><b>{projects.length?"نتیجه‌ای پیدا نشد":"هنوز پروژه‌ای ثبت نشده است"}</b><span>{projects.length?"عبارت جست‌وجو را تغییر دهید.":"برای شروع، مشخصات پروژه را در فرم ثبت کنید."}</span></div>:filtered.map(p=><article className="project" key={p.id}><div><h3>{p.title}</h3><p>{p.locationNote||"موقعیت ثبت نشده"} · {p.capacityMWp===null?"ظرفیت نامشخص":p.capacityMWp.toLocaleString("fa-IR")+" MWp"} · {p.technology}</p></div><div className="project-side"><span className="stage">{labels[p.stage]}</span><button className="text-button" onClick={()=>edit(p)}>ویرایش</button></div></article>)}</div></section></div>
-<footer className="status"><span>{status}</span><span>{projects.length.toLocaleString("fa-IR")} پروژه در این دستگاه</span></footer><p className="disclaimer">این نسخه ابزار ثبت اطلاعات پایه است. محاسبات انرژی، ارزیابی GIS، وضعیت جاری قوانین و مدل مالی هنوز در این برش پیاده‌سازی نشده‌اند.</p></main>}
+import { useEffect, useMemo, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import { allProjects, putProject, putProjects } from "./database";
+import { checksum, stages, validBackup } from "./domain";
+import type { Project, Stage, Backup } from "./domain";
+import {
+  allClients, allOpportunities, putClient, putOpportunity,
+  transitionOpportunityStatus, convertOpportunityToProject
+} from "./consulting-database";
+import {
+  canTransitionOpportunityStatus
+} from "./consulting";
+import type { Client, ClientKind, Opportunity, OpportunityStatus } from "./consulting";
+
+const labels: Record<Stage, string> = {
+  OPPORTUNITY: "فرصت و تعریف پروژه",
+  RESOURCE_ASSESSMENT: "منبع خورشیدی و اقلیم",
+  REGIONAL_SCREENING: "غربالگری منطقه‌ای",
+  SITE_DUE_DILIGENCE: "ارزیابی محل",
+  GRID_FEASIBILITY: "امکان‌سنجی شبکه",
+  TECHNICAL_FEASIBILITY: "امکان‌سنجی فنی",
+  LEGAL_PERMITS: "مجوزها و الزامات",
+  FINANCIAL_FEASIBILITY: "امکان‌سنجی مالی",
+  PROCUREMENT_EPC: "تدارکات و EPC",
+  CONSTRUCTION: "ساخت",
+  COMMISSIONING: "راه‌اندازی",
+  OPERATIONS_MAINTENANCE: "بهره‌برداری و نگهداری",
+  REPOWERING: "بازتوانی",
+  DECOMMISSIONING: "خروج از سرویس"
+};
+const clientKinds: ClientKind[] = ["INVESTOR", "LANDOWNER", "INDUSTRIAL_CONSUMER", "DEVELOPER", "OTHER"];
+const clientLabels: Record<ClientKind, string> = {
+  INVESTOR: "سرمایه‌گذار", LANDOWNER: "مالک زمین",
+  INDUSTRIAL_CONSUMER: "مصرف‌کننده صنعتی", DEVELOPER: "توسعه‌دهنده", OTHER: "سایر"
+};
+const opportunityKinds: Opportunity["kind"][] = ["INVESTMENT", "LAND", "SELF_SUPPLY", "DEVELOPMENT", "CONSULTING"];
+const opportunityKindLabels: Record<Opportunity["kind"], string> = {
+  INVESTMENT: "سرمایه‌گذاری", LAND: "زمین", SELF_SUPPLY: "تأمین برق مصرف‌کننده",
+  DEVELOPMENT: "توسعه پروژه", CONSULTING: "مشاوره"
+};
+const opportunityStatuses: OpportunityStatus[] = ["NEW", "QUALIFIED", "PROPOSAL", "WON", "LOST", "ON_HOLD"];
+const opportunityStatusLabels: Record<OpportunityStatus, string> = {
+  NEW: "جدید", QUALIFIED: "ارزیابی‌شده", PROPOSAL: "پیشنهاد ارائه‌شده",
+  WON: "پذیرفته‌شده", LOST: "از دست‌رفته", ON_HOLD: "متوقف موقت"
+};
+const blankProject = { title: "", locationNote: "", capacity: "", technology: "PV", stage: "OPPORTUNITY" as Stage };
+
+export default function App() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [clientName, setClientName] = useState("");
+  const [clientKind, setClientKind] = useState<ClientKind>("INVESTOR");
+  const [clientPhone, setClientPhone] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
+  const [clientNotes, setClientNotes] = useState("");
+  const [editingClient, setEditingClient] = useState<string | null>(null);
+  const [opportunityTitle, setOpportunityTitle] = useState("");
+  const [opportunityKind, setOpportunityKind] = useState<Opportunity["kind"]>("CONSULTING");
+  const [opportunityCapacity, setOpportunityCapacity] = useState("");
+  const [opportunityNotes, setOpportunityNotes] = useState("");
+  const [selectedClient, setSelectedClient] = useState("");
+  const [editingOpportunity, setEditingOpportunity] = useState<string | null>(null);
+  const [form, setForm] = useState(blankProject);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState<"day" | "night">("day");
+  const [status, setStatus] = useState("در حال آماده‌سازی فضای کاری محلی…");
+  const [busy, setBusy] = useState(false);
+
+  async function refresh() {
+    try {
+      const [ps, cs, os] = await Promise.all([allProjects(), allClients(), allOpportunities()]);
+      setProjects(ps);
+      setClients(cs);
+      setOpportunities(os);
+      if (!selectedClient && cs[0]) setSelectedClient(cs[0].id);
+      setStatus("داده‌ها از پایگاه محلی خوانده شدند.");
+    } catch (error) {
+      setStatus("خطا در پایگاه محلی: " + String(error));
+    }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  const filtered = useMemo(
+    () => projects.filter(project =>
+      (project.title + " " + project.locationNote + " " + project.technology + " " + labels[project.stage])
+        .toLocaleLowerCase("fa").includes(query.toLocaleLowerCase("fa"))
+    ),
+    [projects, query]
+  );
+
+  function resetClientForm() {
+    setEditingClient(null);
+    setClientName("");
+    setClientKind("INVESTOR");
+    setClientPhone("");
+    setClientEmail("");
+    setClientNotes("");
+  }
+
+  async function saveClient(event: FormEvent) {
+    event.preventDefault();
+    if (!clientName.trim()) return;
+    const old = clients.find(client => client.id === editingClient);
+    const now = new Date().toISOString();
+    const value: Client = {
+      id: old?.id ?? crypto.randomUUID(),
+      kind: clientKind,
+      name: clientName.trim(),
+      phone: clientPhone.trim() || undefined,
+      email: clientEmail.trim() || undefined,
+      notes: clientNotes.trim(),
+      createdAt: old?.createdAt ?? now,
+      updatedAt: now
+    };
+    setBusy(true);
+    try {
+      await putClient(value);
+      resetClientForm();
+      await refresh();
+      setSelectedClient(value.id);
+      setStatus(old ? "پرونده مشتری به‌روزرسانی شد." : "پرونده مشتری ذخیره شد.");
+    } catch (error) {
+      setStatus("ذخیره مشتری ناموفق: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editClient(client: Client) {
+    setEditingClient(client.id);
+    setClientName(client.name);
+    setClientKind(client.kind);
+    setClientPhone(client.phone ?? "");
+    setClientEmail(client.email ?? "");
+    setClientNotes(client.notes);
+  }
+
+  function resetOpportunityForm() {
+    setEditingOpportunity(null);
+    setOpportunityTitle("");
+    setOpportunityKind("CONSULTING");
+    setOpportunityCapacity("");
+    setOpportunityNotes("");
+  }
+
+  async function saveOpportunity(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedClient || !opportunityTitle.trim()) {
+      setStatus("ابتدا مشتری و عنوان فرصت را مشخص کنید.");
+      return;
+    }
+    const old = opportunities.find(opportunity => opportunity.id === editingOpportunity);
+    if (old?.convertedProjectId) {
+      setStatus("فرصت تبدیل‌شده قابل ویرایش نیست؛ اطلاعات را در پرونده پروژه ادامه دهید.");
+      return;
+    }
+    const capacity = opportunityCapacity.trim() === "" ? undefined : Number(opportunityCapacity);
+    if (capacity !== undefined && (!Number.isFinite(capacity) || capacity <= 0)) {
+      setStatus("ظرفیت هدف باید عددی بزرگ‌تر از صفر و بر حسب MWp باشد.");
+      return;
+    }
+    const now = new Date().toISOString();
+    const value: Opportunity = {
+      id: old?.id ?? crypto.randomUUID(),
+      clientId: selectedClient,
+      title: opportunityTitle.trim(),
+      kind: opportunityKind,
+      status: old?.status ?? "NEW",
+      targetCapacityMWp: capacity,
+      convertedProjectId: old?.convertedProjectId,
+      convertedAt: old?.convertedAt,
+      notes: opportunityNotes.trim(),
+      createdAt: old?.createdAt ?? now,
+      updatedAt: now
+    };
+    setBusy(true);
+    try {
+      await putOpportunity(value);
+      resetOpportunityForm();
+      await refresh();
+      setStatus(old ? "فرصت تجاری به‌روزرسانی شد." : "فرصت تجاری به پرونده مشتری متصل و ذخیره شد.");
+    } catch (error) {
+      setStatus("ذخیره فرصت ناموفق: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editOpportunity(opportunity: Opportunity) {
+    if (opportunity.convertedProjectId) return;
+    setEditingOpportunity(opportunity.id);
+    setSelectedClient(opportunity.clientId);
+    setOpportunityTitle(opportunity.title);
+    setOpportunityKind(opportunity.kind);
+    setOpportunityCapacity(opportunity.targetCapacityMWp?.toString() ?? "");
+    setOpportunityNotes(opportunity.notes);
+  }
+
+  async function changeOpportunityStatus(opportunity: Opportunity, next: OpportunityStatus) {
+    setBusy(true);
+    try {
+      await transitionOpportunityStatus(opportunity.id, next);
+      await refresh();
+      setStatus("وضعیت فرصت تجاری تغییر کرد.");
+    } catch (error) {
+      setStatus("تغییر وضعیت مجاز یا ممکن نبود: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function convertOpportunity(opportunity: Opportunity) {
+    const now = new Date().toISOString();
+    const project: Project = {
+      id: crypto.randomUUID(),
+      title: opportunity.title,
+      jurisdiction: "IR",
+      locationNote: "",
+      capacityMWp: opportunity.targetCapacityMWp ?? null,
+      technology: "PV",
+      stage: "OPPORTUNITY",
+      clientId: opportunity.clientId,
+      opportunityId: opportunity.id,
+      createdAt: now,
+      updatedAt: now
+    };
+    setBusy(true);
+    try {
+      await convertOpportunityToProject(opportunity.id, project, now);
+      await refresh();
+      setStatus("فرصت پذیرفته‌شده به‌صورت اتمیک به پروژه تبدیل و ارتباط مشتری/فرصت حفظ شد.");
+    } catch (error) {
+      setStatus("تبدیل فرصت به پروژه انجام نشد: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitProject(event: FormEvent) {
+    event.preventDefault();
+    if (!form.title.trim()) {
+      setStatus("عنوان پروژه الزامی است.");
+      return;
+    }
+    const capacity = form.capacity.trim() === "" ? null : Number(form.capacity);
+    if (capacity !== null && (!Number.isFinite(capacity) || capacity <= 0)) {
+      setStatus("ظرفیت باید عددی بزرگ‌تر از صفر و بر حسب MWp باشد.");
+      return;
+    }
+    const old = projects.find(project => project.id === editing);
+    const now = new Date().toISOString();
+    const project: Project = {
+      id: old?.id ?? crypto.randomUUID(),
+      title: form.title.trim(),
+      jurisdiction: "IR",
+      locationNote: form.locationNote.trim(),
+      capacityMWp: capacity,
+      technology: form.technology.trim(),
+      stage: form.stage,
+      clientId: old?.clientId,
+      opportunityId: old?.opportunityId,
+      createdAt: old?.createdAt ?? now,
+      updatedAt: now
+    };
+    setBusy(true);
+    try {
+      await putProject(project);
+      setForm(blankProject);
+      setEditing(null);
+      await refresh();
+      setStatus("پروژه در حافظه محلی ذخیره شد.");
+    } catch (error) {
+      setStatus("ذخیره‌سازی ناموفق: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportData() {
+    setBusy(true);
+    try {
+      const backup: Backup = { format: "SPARK-BACKUP", schemaVersion: 1, exportedAt: new Date().toISOString(), projects };
+      const raw = JSON.stringify(backup, null, 2);
+      const sum = await checksum(raw);
+      const blob = new Blob([JSON.stringify({ ...backup, checksum: sum }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "spark-projects-backup-v1.json";
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus("پشتیبان پروژه‌ها صادر شد؛ SHA-256: " + sum);
+    } catch (error) {
+      setStatus("خطا در پشتیبان‌گیری: " + String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importData(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    try {
+      const value: unknown = JSON.parse(await file.text());
+      if (!value || typeof value !== "object") throw new Error("ساختار فایل نامعتبر است");
+      const record = value as Record<string, unknown>;
+      const { checksum: sum, ...backup } = record;
+      if (typeof sum !== "string" || !validBackup(backup)) throw new Error("نسخه پشتیبان نامعتبر است");
+      if (await checksum(JSON.stringify(backup, null, 2)) !== sum) throw new Error("کنترل SHA-256 ناموفق بود؛ داده‌ای وارد نشد");
+      await putProjects(backup.projects);
+      await refresh();
+      setStatus("ورود پشتیبان پروژه‌ها با کنترل checksum انجام شد؛ رکوردهای هم‌شناسه جایگزین می‌شوند.");
+    } catch (error) {
+      setStatus("ورود ناموفق: " + String(error));
+    } finally {
+      setBusy(false);
+      event.target.value = "";
+    }
+  }
+
+  function editProject(project: Project) {
+    setEditing(project.id);
+    setForm({
+      title: project.title,
+      locationNote: project.locationNote,
+      capacity: project.capacityMWp?.toString() ?? "",
+      technology: project.technology,
+      stage: project.stage
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  return (
+    <main className="shell" data-theme={theme}>
+      <header className="topbar">
+        <div className="brand"><div className="mark">S</div><div><b>SPARK</b><small>Solar lifecycle workspace</small></div></div>
+        <div className="top-actions">
+          <span className="offline">● فضای کاری محلی</span>
+          <button className="quiet" onClick={() => setTheme(theme === "day" ? "night" : "day")}>حالت {theme === "day" ? "شب" : "روز"}</button>
+        </div>
+      </header>
+
+      <section className="intro">
+        <div><p className="eyebrow">مدیریت چرخه عمر نیروگاه خورشیدی</p><h1>فضای کاری مشاور</h1><p className="lead">ثبت و پیگیری مشتری، فرصت تجاری و پروژه در پایگاه محلی.</p></div>
+        <span className="version">نسخه آزمایشی ۰٫۱</span>
+      </section>
+
+      <section className="panel crm-panel">
+        <div className="heading"><div><span className="eyebrow">CLIENTS & OPPORTUNITIES</span><h2>مشتریان و فرصت‌های تجاری <small>{clients.length.toLocaleString("fa-IR")} مشتری · {opportunities.length.toLocaleString("fa-IR")} فرصت</small></h2></div></div>
+        <div className="crm-grid">
+          <form onSubmit={saveClient}>
+            <h3>{editingClient ? "ویرایش پرونده مشتری" : "ثبت مشتری"}</h3>
+            <label>نام شخص یا سازمان<input required value={clientName} onChange={event => setClientName(event.target.value)} placeholder="نام مشتری"/></label>
+            <label>نوع مشتری<select value={clientKind} onChange={event => setClientKind(event.target.value as ClientKind)}>{clientKinds.map(kind => <option key={kind} value={kind}>{clientLabels[kind]}</option>)}</select></label>
+            <label>تلفن<input value={clientPhone} onChange={event => setClientPhone(event.target.value)} placeholder="شماره تماس"/></label>
+            <label>ایمیل<input type="email" value={clientEmail} onChange={event => setClientEmail(event.target.value)} placeholder="name@example.com"/></label>
+            <label>یادداشت<textarea value={clientNotes} onChange={event => setClientNotes(event.target.value)} rows={2}/></label>
+            <div className="actions"><button className="primary" disabled={busy}>{editingClient ? "ذخیره تغییرات مشتری" : "ثبت مشتری"}</button>{editingClient && <button type="button" className="quiet" onClick={resetClientForm}>انصراف</button>}</div>
+          </form>
+
+          <form onSubmit={saveOpportunity}>
+            <h3>{editingOpportunity ? "ویرایش فرصت تجاری" : "ثبت فرصت تجاری"}</h3>
+            <label>مشتری مرتبط<select required value={selectedClient} onChange={event => setSelectedClient(event.target.value)}><option value="">انتخاب مشتری</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name}</option>)}</select></label>
+            <label>عنوان فرصت<input required value={opportunityTitle} onChange={event => setOpportunityTitle(event.target.value)} placeholder="مثلاً بررسی سرمایه‌گذاری ۲ مگاواتی"/></label>
+            <label>نوع فرصت<select value={opportunityKind} onChange={event => setOpportunityKind(event.target.value as Opportunity["kind"])}>{opportunityKinds.map(kind => <option key={kind} value={kind}>{opportunityKindLabels[kind]}</option>)}</select></label>
+            <label>ظرفیت هدف (MWp)<input inputMode="decimal" value={opportunityCapacity} onChange={event => setOpportunityCapacity(event.target.value)} placeholder="اختیاری"/></label>
+            <label>یادداشت و شواهد اولیه<textarea value={opportunityNotes} onChange={event => setOpportunityNotes(event.target.value)} rows={2}/></label>
+            <div className="actions"><button className="primary" disabled={busy || !clients.length}>{editingOpportunity ? "ذخیره تغییرات فرصت" : "ثبت فرصت تجاری"}</button>{editingOpportunity && <button type="button" className="quiet" onClick={resetOpportunityForm}>انصراف</button>}</div>
+          </form>
+        </div>
+
+        <div className="crm-list">
+          <h3>فهرست مشتریان</h3>
+          {clients.length === 0 ? <p className="empty">هنوز مشتری ثبت نشده است.</p> : clients.map(client => (
+            <div className="crm-row" key={client.id}>
+              <div><b>{client.name}</b><small>{clientLabels[client.kind]} · {[client.phone, client.email].filter(Boolean).join(" · ") || "راه تماس ثبت نشده"}</small></div>
+              <button className="text-button" disabled={busy} onClick={() => editClient(client)}>ویرایش</button>
+            </div>
+          ))}
+          <h3>فهرست فرصت‌ها</h3>
+          {opportunities.length === 0 ? <p className="empty">هنوز فرصتی ثبت نشده است.</p> : opportunities.map(opportunity => {
+            const nextStatuses = opportunityStatuses.filter(next => canTransitionOpportunityStatus(opportunity.status, next));
+            return (
+              <div className="crm-row" key={opportunity.id}>
+                <div><b>{opportunity.title}</b><small>{clients.find(client => client.id === opportunity.clientId)?.name ?? "مشتری ناموجود"} · {opportunityKindLabels[opportunity.kind]}{opportunity.targetCapacityMWp ? " · " + opportunity.targetCapacityMWp.toLocaleString("fa-IR") + " MWp" : ""}</small>
+                  {opportunity.convertedProjectId && <small>پروژه مرتبط: {opportunity.convertedProjectId}</small>}
+                </div>
+                <div className="project-side">
+                  <select aria-label="وضعیت فرصت" value={opportunity.status} disabled={busy || !!opportunity.convertedProjectId || nextStatuses.length === 0} onChange={event => void changeOpportunityStatus(opportunity, event.target.value as OpportunityStatus)}>
+                    <option value={opportunity.status}>{opportunityStatusLabels[opportunity.status]}</option>
+                    {nextStatuses.map(next => <option key={next} value={next}>{opportunityStatusLabels[next]}</option>)}
+                  </select>
+                  <button className="text-button" disabled={busy || !!opportunity.convertedProjectId} onClick={() => editOpportunity(opportunity)}>ویرایش</button>
+                  {opportunity.status === "WON" && !opportunity.convertedProjectId && <button className="text-button" disabled={busy} onClick={() => void convertOpportunity(opportunity)}>تبدیل به پروژه</button>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="workspace">
+        <section className="panel">
+          <div className="heading"><div><span className="eyebrow">PROJECT RECORD</span><h2>{editing ? "ویرایش پروژه" : "پروژه جدید"}</h2></div><span className="step">01 / 01</span></div>
+          <form onSubmit={submitProject}>
+            <label>عنوان پروژه *<input required value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} placeholder="مثلاً نیروگاه خورشیدی یزد"/></label>
+            <div className="form-grid">
+              <label>موقعیت / یادداشت محل<input value={form.locationNote} onChange={event => setForm({ ...form, locationNote: event.target.value })} placeholder="استان، شهر یا توضیح محل"/></label>
+              <label>ظرفیت فرضی (MWp)<input inputMode="decimal" value={form.capacity} onChange={event => setForm({ ...form, capacity: event.target.value })} placeholder="مثلاً 5"/></label>
+              <label>فناوری<input value={form.technology} onChange={event => setForm({ ...form, technology: event.target.value })}/></label>
+              <label>مرحله چرخه عمر<select value={form.stage} onChange={event => setForm({ ...form, stage: event.target.value as Stage })}>{stages.map(stage => <option key={stage} value={stage}>{labels[stage]}</option>)}</select></label>
+            </div>
+            <p className="note">اطلاعات واردشده، فرضیه و داده ثبت‌شده کاربر است؛ به‌معنای تأیید فنی، حقوقی یا اتصال به شبکه نیست.</p>
+            <div className="actions"><button className="primary" disabled={busy}>{editing ? "ذخیره تغییرات" : "ثبت پروژه"}</button>{editing && <button type="button" className="quiet" onClick={() => { setEditing(null); setForm(blankProject); }}>انصراف</button>}</div>
+          </form>
+        </section>
+
+        <section className="panel">
+          <div className="heading"><div><span className="eyebrow">PROJECT REGISTER</span><h2>فهرست پروژه‌ها <small>{projects.length.toLocaleString("fa-IR")}</small></h2></div>
+            <div className="tools"><button className="quiet" disabled={busy || !projects.length} onClick={() => void exportData()}>پشتیبان پروژه‌ها</button><label className="import">ورود پشتیبان<input type="file" accept=".json,application/json" onChange={importData} disabled={busy}/></label></div>
+          </div>
+          <input className="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجوی عنوان، موقعیت یا مرحله…"/>
+          <div className="project-list">
+            {filtered.length === 0 ? <div className="empty"><b>{projects.length ? "نتیجه‌ای پیدا نشد" : "هنوز پروژه‌ای ثبت نشده است"}</b><span>{projects.length ? "عبارت جست‌وجو را تغییر دهید." : "برای شروع، مشخصات پروژه را در فرم ثبت کنید."}</span></div> : filtered.map(project => (
+              <article className="project" key={project.id}>
+                <div><h3>{project.title}</h3><p>{project.locationNote || "موقعیت ثبت نشده"} · {project.capacityMWp === null ? "ظرفیت نامشخص" : project.capacityMWp.toLocaleString("fa-IR") + " MWp"} · {project.technology}</p>
+                  {project.clientId && <small>مشتری مرتبط: {clients.find(client => client.id === project.clientId)?.name ?? project.clientId}</small>}
+                </div>
+                <div className="project-side"><span className="stage">{labels[project.stage]}</span><button className="text-button" onClick={() => editProject(project)}>ویرایش</button></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <footer className="status"><span>{status}</span><span>{projects.length.toLocaleString("fa-IR")} پروژه · {clients.length.toLocaleString("fa-IR")} مشتری در این دستگاه</span></footer>
+      <p className="disclaimer">پشتیبان فعلی فقط پروژه‌ها را صادر و بازیابی می‌کند؛ هنوز پشتیبان کامل فضای کاری نیست. ارزیابی GIS، محاسبات انرژی، وضعیت جاری قوانین و مدل مالی توسعه‌یافته در این برش پیاده‌سازی نشده‌اند.</p>
+    </main>
+  );
+}
