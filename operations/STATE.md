@@ -456,3 +456,14 @@ The new charter, research plan, requirements extension and domain model are rese
 - Site workflow code and regression tests are IMPLEMENTED.
 - CI for the site increment has not yet been observed on its exact latest head; no TESTED/VERIFIED claim is made for this increment yet.
 - Browser IndexedDB integration tests, map/GIS capability, offline behavior and full consultant scenario remain open.
+
+
+### Site workflow CI verification — run #66 — 2026-12-28
+- GitHub Actions run `52289412152` completed SUCCESS on exact site checkpoint commit `6ca699f788ef9ca8bae16271ce0e6da80cffd9ff`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 24 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist` uploaded successfully (artifact ID `18047302201`).
+- Site domain, coordinate-pair and EPSG:4326 validation, multi-site relationship checks and Web UI compile/test on this exact checkpoint.
+- This does not verify a real browser IndexedDB session, GIS rendering, offline behavior, land rights, environmental permissions or grid capacity.
+- The result applies to `6ca699f788ef9ca8bae16271ce0e6da80cffd9ff`; the operational note below requires CI on its resulting commit.
