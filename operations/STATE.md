@@ -157,3 +157,56 @@ The mission owner explicitly approved ADR-SPARK-011 Option A as the provisional 
 - Core single-user workflows remain local-first; backend/synchronization is not mandatory.
 
 Decision scope is limited to accepting the platform baseline for implementation and validation. It does not certify performance, security, GIS capability, legal/engineering correctness, production readiness or release acceptance. All prototype and verification gates remain open.
+
+
+## SPARK-IRAN-ECOSYSTEM-001 — execution checkpoint 2026-12-28
+
+### Mission extension activated
+- Owner supplied the complete MASTER AUTONOMOUS RESEARCH... prompt for execution.
+- Primary market confirmed as Iran.
+- New mission charter: `missions/SPARK-IRAN-ECOSYSTEM-001/00-MISSION-CHARTER.md`.
+- Research execution plan R01–R11: `missions/SPARK-IRAN-ECOSYSTEM-001/01-RESEARCH-EXECUTION-PLAN.md`.
+- Iran solar business value-chain map: `discovery/IRAN-SOLAR-BUSINESS-VALUE-CHAIN.md`.
+- Initial Iran market research snapshot: `research/IRAN-MARKET-RESEARCH-SNAPSHOT-2026-12-28.md`.
+- Evidence register extended with SPK-EV-021–024; all new regulatory/market leads remain DISCOVERED, grade C, and are not accepted as tariff or legal calculation inputs.
+
+### Repository recovery
+- Canonical main head before this mission extension: `564201436062e0aaf7c81f77dfdcb3b2b9b9424b`.
+- Repository tree was inspected recursively; no Android application source tree exists yet.
+- Existing Web implementation remains a limited project-register prototype.
+- ADR-SPARK-011 is owner-approved as the provisional platform baseline; GIS implementation decisions remain gated.
+- Canonical Issue #1 remains the single mission record.
+- Validation PRs #2 and #3 are closed and unmerged.
+
+### Corrected CI verification
+Earlier state text said that no successful rerun had been observed. That statement is now superseded by GitHub Actions evidence:
+- Run `52256477019`, head commit `564201436062e0aaf7c81f77dfdcb3b2b9b9424b`, conclusion SUCCESS.
+- Job `web`: npm install, `npm test`, and `npm run build` all completed successfully.
+- Run URL: https://github.com/moja106/spark-solar-lifecycle/actions/runs/52256477019
+- This verifies the current Web prototype's automated unit-test command and static build only. It does not verify browser E2E, offline behavior under network loss, Android, GIS, financial/engineering models, legal corpus, or full product acceptance.
+
+### Initial Iran market findings and unresolved evidence
+- Secondary sources identify a 1405 guaranteed-purchase instrument lead, number 1405/1259/100, reportedly dated 1405/01/10. Conflicting secondary reproductions of at least one base tariff were found (58,540 versus 55,840 IRR/kWh). No tariff value is accepted.
+- A secondary report gives 118,917 IRR/kWh for a specific October 1405 industrial renewable tariff context; it is not treated as a general/current tariff.
+- A secondary report describes a one-time contract amendment path from certain guaranteed-purchase contracts to Green Board sales; current legal applicability is unverified.
+- IETR-1901 remains a secondary-source lead. Canonical current code, revision and scope are missing.
+- National capacity figures found in search are inconsistent in scope and date; no aggregate value is accepted.
+- Detailed URLs, limitations and required primary-source acquisition are recorded in `research/IRAN-MARKET-RESEARCH-SNAPSHOT-2026-12-28.md`.
+
+### Gate assessment
+- G0 corpus/recovery: partial; current tree and key artifacts inspected, full corpus and governance sources still require audit.
+- G1 discovery: partial; new business value-chain map exists, but customer/stakeholder validation remains.
+- G2 Iran research: started, not complete; legal and tariff source leads are conflicted/unverified; R01–R11 not complete.
+- G3 models: not passed; engineering and financial models not validated.
+- G4 architecture: platform baseline owner-approved; domain/product architecture requires expansion for full consultant workbench.
+- G5 implementation: Web project-register prototype only; Android not implemented; integrated consulting vertical slice not implemented.
+- G6 verification: Web CI success verified for npm install/unit tests/static build; end-to-end, browser offline, Android, cross-platform and model verification not passed.
+- G7 release: not passed; no Android package or deployed Web product.
+
+### Next execution priorities
+1. Continue primary-source acquisition for current Iranian laws, circulars, Green Board rules and grid codes.
+2. Expand requirements/domain model to all R01–R11 and consulting scenarios.
+3. Build integrated client → opportunity → site → technical/financial scenario → regulatory checklist → consulting report vertical slice.
+4. Implement native Android baseline and align Web domain contracts.
+5. Establish reproducible Android build/test and browser E2E/offline CI.
+6. Continue supplier, financing, grid and GIS data research with explicit source licensing and provenance.
