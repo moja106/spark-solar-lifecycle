@@ -1,8 +1,9 @@
 # SPARK Evidence Register
 
-**Mission:** SPARK-FOUNDATION-001  
+**Mission:** SPARK-IRAN-ECOSYSTEM-001  
 **Purpose:** Claim-level provenance and verification register.  
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-28  
+**Provenance:** originally assembled under SPARK-FOUNDATION-001; retained and continued under the canonical mission.
 
 | Evidence ID | Claim / data item | Source / publisher | Source date | Access date | Geography / technology / scale | Method / units | Grade | Status | Limitations / conflict | Linked artifact |
 |---|---|---|---|---|---|---|---|---|---|---|

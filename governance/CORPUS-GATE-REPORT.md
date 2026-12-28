@@ -17,7 +17,7 @@ Repository metadata/default branch; complete recursive tree; README and START_HE
 5. README and START_HERE still identify SPARK-FOUNDATION-001 as canonical.
 6. Requirements, decision register and lifecycle use-case map include historical or multi-client language and require scope correction.
 7. ADR-SPARK-011 is explicitly owner-approved as a provisional platform baseline. Preserve it; do not infer production readiness.
-8. Iran legal/tariff and grid-code sources are discovery leads; conflicting secondary tariff reproductions are documented. Do not use them as verified calculation inputs.
+8. Iran legal/tariff and grid-code sources are discovery leads; conflicting secondary tariff reproductions are documented. Do not use them as verified calculation inputs. The preliminary findings, technology/GIS report and evidence register are retained as active preliminary research, with their mission metadata reconciled to SPARK-IRAN-ECOSYSTEM-001.
 9. Existing Web source includes client/opportunity/project/site workflows, financial screening and tests. Preserve these as subordinate/reusable capabilities.
 10. No Android source tree exists in the inspected repository. No comprehensive GIS implementation, full lifecycle workflow or complete workspace backup/restore is evidenced.
 11. Three named branches remain. The consultant branch is 62 ahead/1 behind main and corresponds to merged PR #4; validation branches each contain a validation-only commit and are behind main. None is an active baseline.
@@ -41,6 +41,8 @@ Repository metadata/default branch; complete recursive tree; README and START_HE
 | PR #4 stale unmerged description | DEACTIVATE AS CURRENT STATUS | Historical PR text remains; live metadata and STATE supersede it |
 | validation branches and PRs #2/#3 | DEACTIVATE | Validation-only, closed, no active execution role |
 | feat/consultant-vertical-slice | DEACTIVATE AS BASELINE | Already merged; branch is stale, preserve without deletion |
+
+14. Foundation-era preliminary findings, technology/GIS research and evidence register are retained as research contributions, not archived as obsolete. Their metadata now points to the current mission; ADR-SPARK-011 supersedes any older pending stack recommendation.
 
 ## Dependency and authority summary
 

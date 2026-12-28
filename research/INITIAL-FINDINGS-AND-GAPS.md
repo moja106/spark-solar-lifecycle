@@ -1,8 +1,11 @@
-# Initial Research Findings and Gaps — SPARK-FOUNDATION-001
+# Initial Research Findings and Gaps — SPARK-IRAN-ECOSYSTEM-001
 
 **Revision:** 0.1.0  
+**Mission:** SPARK-IRAN-ECOSYSTEM-001  
 **Date:** 2026-12-28  
 **State:** INITIAL SCREENING — NOT A COMPLETE RESEARCH REVIEW
+
+> Historical provenance: this initial evidence screen was first assembled under SPARK-FOUNDATION-001. Its substantive research is retained; it is now an active preliminary research artifact under SPARK-IRAN-ECOSYSTEM-001 and must be validated against the current R01–R11 plan. It is not a verified national assessment or current legal corpus.
 
 ## 1. Solar resource and GIS
 

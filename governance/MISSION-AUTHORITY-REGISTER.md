@@ -17,6 +17,15 @@
 - Corpus manifest: governance/CORPUS-MANIFEST.json.
 - Corpus gate report: governance/CORPUS-GATE-REPORT.md.
 
+## Active research and evidence artifacts
+
+- research/INITIAL-FINDINGS-AND-GAPS.md — preliminary Iran GIS, legal and product findings; originally Foundation-era, now continued under this mission.
+- research/EVIDENCE-REGISTER.md — claim-level source and verification register.
+- research/IRAN-MARKET-RESEARCH-SNAPSHOT-2026-12-28.md — preliminary market snapshot.
+- research/IRAN-LEGAL-SOURCE-LEADS-2026-12-28.md — legal discovery leads, not verified current rules.
+- research/TECHNOLOGY-OFFLINE-GIS-RESEARCH.md — offline/GIS evidence; ADR-SPARK-011 is the selected baseline.
+- research/ARCHITECTURE-STACK-EVALUATION.md — supporting comparative evidence for ADR-SPARK-011.
+
 ## Governing protocols
 
 HAGEP-1.3.1; APPLY-ASAMES-1.0.0 / ASAMES-APPLY-MASTER-001; ASAMES-CORPUS-GATE-001; GAOE principles; RSP-1.1.0 for research; PSP-1.0 for software implementation sprints. These protocols remain distinct.
