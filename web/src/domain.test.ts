@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {validBackup,validProject,type Project} from "./domain";
+import {validBackup,validProject,checksum,type Project} from "./domain";
 import type { PrincipalCompany, Mandate } from "./consulting";
 const project:Project={id:"p-1",title:"Solar Yazd",jurisdiction:"IR",locationNote:"Yazd",capacityMWp:5,technology:"PV",stage:"OPPORTUNITY",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z"};
 const company:PrincipalCompany={id:"principal-1",legalName:"Principal Co.",jurisdiction:"IR",address:"Tehran",notes:"",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z"};

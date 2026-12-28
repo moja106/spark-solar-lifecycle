@@ -26,3 +26,4 @@ export function validBackup(v:unknown):v is Backup{
  const companyIds=new Set(companies.map(x=>x.id)),projectIds=new Set(projects.map(x=>x.id));
  return mandates.every(m=>validateMandateRelations(m,companyIds,projectIds).length===0);
 }
+export async function checksum(s:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
