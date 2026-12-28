@@ -57,4 +57,4 @@ The repository contains 47 tracked files. The audit verified paths, blob identit
 
 ## Governance PR registration
 
-The proposed correction is registered as PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5. It is open and unmerged. CI for the initial PR head was queued at reconciliation; final-head CI must be observed before verification. Owner acceptance remains pending.
+The proposed correction is registered as PR #5: https://github.com/moja106/spark-solar-lifecycle/pull/5. It is open and unmerged. Final PR head 50e9168d77d57fd5b80262730a751f743c561f9f passed SPARK Web CI run 52316441435 and Pages build/test/artifact run 52316441504; both completed SUCCESS on that exact head. The PR deployment job was skipped as expected. Owner acceptance remains pending.
