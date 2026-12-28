@@ -10,6 +10,7 @@ describe("SPARK project contract",()=>{
  it("rejects empty provenance identifiers",()=>expect(validProject({...project,clientId:""})).toBe(false));
  it("rejects non-positive capacity",()=>expect(validProject({...project,capacityMWp:0})).toBe(false));
  it("rejects unsupported lifecycle codes",()=>expect(validProject({...project,stage:"UNKNOWN"})).toBe(false));
+ it("computes the standard SHA-256 checksum",async()=>expect(await checksum("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
  it("accepts a unique-ID backup",()=>expect(validBackup({format:"SPARK-BACKUP",schemaVersion:1,exportedAt:"2026-01-01T00:00:00.000Z",projects:[project]})).toBe(true));
  it("rejects duplicate IDs in a backup",()=>expect(validBackup({format:"SPARK-BACKUP",schemaVersion:1,exportedAt:"2026-01-01T00:00:00.000Z",projects:[project,project]})).toBe(false));
  it("accepts a complete workspace backup v2",()=>expect(validBackup({format:"SPARK-BACKUP",schemaVersion:2,exportedAt:"2026-01-01T00:00:00.000Z",projects:[project],clients:[],opportunities:[],sites:[],scenarios:[],checklists:[],reports:[],principalCompanies:[company],mandates:[mandate]})).toBe(true));
