@@ -114,3 +114,33 @@ No legal opinion, current tariff database, bankable yield estimate, site approva
 3. Obtain owner decision on ADR-SPARK-011 before committing the Android implementation stack.
 4. Prototype Android Room migration/backup and representative GIS data handling.
 5. Continue authoritative Iranian legal instrument, tariff and grid-code acquisition; no current legal/tariff claim is accepted.
+
+
+## SPARK-EXEC-002 follow-up — 2026-12-28
+
+### Additional research
+- Iran legal/grid source leads recorded in research/IRAN-LEGAL-SOURCE-LEADS-2026-12-28.md (commit 52018d5ba54b3c8e39359b25ba9b727547a36e45).
+- Evidence register extended with SPK-EV-018–020 for Article 61, the 1405 purchase-rules instrument lead, and IETR-1901 (commit db0123f96b40c5f914d07baccf9e6faeae32dd41).
+- These are discovery-grade records only. The official consolidated law, signed 1405 circular and canonical IETR-1901 issuer copy remain unverified. No tariff or technical threshold is used as a model input.
+
+### First-slice acceptance
+- Added AC-PROJ-001–008 for project create/edit, offline persistence, search, backup integrity, import validation, RTL/themes and static/offline Web behavior.
+- These criteria remain untested; browser-level verification and owner acceptance are pending.
+
+### CI and repository housekeeping
+- Root workflow .github/workflows/web-ci.yml now selects Node 24 and runs npm install, npm test and npm run build.
+- The only observed workflow run remains run 52255587174, which failed during npm install under Node 22/npm 10 with an upstream Arborist edgesOut resolver error. The subsequent Node 24 workflow has not produced an observable run/status through the connected GitHub checks interface in this execution. Therefore test/build status remains NOT VERIFIED.
+- Temporary validation PRs #2 and #3 were closed without merge; no validation-only file was merged to main.
+- Main-branch files were fetched again after writes, confirming the current source/document paths exist. This read-back is not a substitute for compilation or runtime tests.
+
+### Current gate assessment
+- G0 foundation: established.
+- G1 discovery: partial/provisional; stakeholder validation and owner acceptance absent.
+- G2 research: partial; source leads and initial evidence exist, but authoritative legal corpus and full dataset inventory are incomplete.
+- G3 models: not passed.
+- G4 architecture: proposed ADR-SPARK-011 awaits owner decision; prototypes are incomplete.
+- G5 implementation: first Web prototype source exists; integrated Android/Web product not implemented.
+- G6 verification: not passed; no verified green build or end-to-end test evidence.
+- G7 release: not passed; no Android package or deployed Web release.
+
+No product completion, legal verification, architecture approval or owner acceptance is claimed.
