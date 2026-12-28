@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/backup.schema.json",
+  "title": "SPARK Backup v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format","schemaVersion","exportedAt","projects"],
+  "properties": {
+    "format": {"const":"SPARK-BACKUP"},
+    "schemaVersion": {"const":1},
+    "exportedAt": {"type":"string","format":"date-time"},
+    "projects": {"type":"array","items":{"$ref":"project.schema.json"}}
+  }
+}
