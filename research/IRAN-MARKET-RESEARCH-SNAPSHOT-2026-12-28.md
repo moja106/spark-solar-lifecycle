@@ -72,3 +72,15 @@ Search surfaced inconsistent and differently scoped figures (e.g. total renewabl
 ## 5. Next research actions
 
 Prioritize primary-source retrieval and legal status audit before implementing live legal/tariff rules. In parallel, research market participant interviews, supplier/EPC datasets, financing terms, regional grid data and consulting deliverable expectations. Capture unresolved items as explicit gaps, not fabricated facts.
+
+
+### 1.6 Article 16 law and implementing bylaw — secondary legal-text leads
+
+Two legal-text aggregators reproduce Article 16 of the Knowledge-Based Production Leap Law (approved 1401/02/11) and the Cabinet's implementing bylaw dated 1401/05/26. The reproduced statutory text states an obligation for industrial consumers with demand above 1 MW to procure renewable electricity beginning at 1% of annual need and reaching at least 5% by the end of the fifth year; the reproduced bylaw defines covered consumption and describes renewable plants up to 3,000 kW as small-scale. These are legal-text leads with useful exact references, but the official gazette / authoritative consolidated law, all amendments, current annual percentages and current applicability must still be verified. Do not implement the quoted percentage path as a current rule without that audit.
+
+Sources:
+- Article 16 text: https://lawlex.ir/laws/jhsh-tvlid-dansh-bnian/16
+- Implementing bylaw dated 1401/05/26: https://hoghogh.ai/circulars/c-3f2e0b32
+- Amendment to Article 5 of the bylaw dated 1401/08/15: https://hoghogh.ai/circulars/c-268fafc7
+
+The secondary report on the October 1405 industrial renewable tariff (SPK-EV-022) should be treated as a period-specific calculation output of the applicable rule set, not as the obligation percentage or a universal penalty rate.
