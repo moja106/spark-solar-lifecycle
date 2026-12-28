@@ -4,11 +4,32 @@
   "title": "SPARK Backup v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format","schemaVersion","exportedAt","projects"],
+  "required": [
+    "format",
+    "schemaVersion",
+    "exportedAt",
+    "projects"
+  ],
   "properties": {
-    "format": {"const":"SPARK-BACKUP"},
-    "schemaVersion": {"const":1},
-    "exportedAt": {"type":"string","format":"date-time"},
-    "projects": {"type":"array","items":{"$ref":"project.schema.json"}}
+    "format": {
+      "const": "SPARK-BACKUP"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "project.schema.json"
+      }
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
   }
 }

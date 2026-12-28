@@ -19,6 +19,8 @@ export function validBackup(v:unknown):v is Backup{
  if(![projects,clients,opportunities,sites,scenarios,checklists,reports,companies,mandates].every(unique))return false;
  if(!projects.every(validProject)||!clients.every(validClient)||!opportunities.every(validOpportunity)||!sites.every(validSite)||!scenarios.every(validScenario)||!companies.every(validPrincipalCompany)||!mandates.every(validMandate)||companies.length>1)return false;
  if(checklists.some(x=>!x||typeof x.id!=="string"||!Array.isArray(x.items))||reports.some(x=>!x||typeof x.id!=="string"||typeof x.clientId!=="string"||typeof x.projectId!=="string"||typeof x.title!=="string"))return false;
+ const clientIds=new Set(clients.map(x=>x.id)),opportunityIds=new Set(opportunities.map(x=>x.id));
+ if(projects.some(p=>(p.clientId!==undefined&&!clientIds.has(p.clientId))||(p.opportunityId!==undefined&&!opportunityIds.has(p.opportunityId))))return false;
  const workspaceErrors=validateWorkspaceRelations({clients,opportunities,sites,scenarios,checklists,reports},new Set(projects.map(p=>p.id)));
  if(workspaceErrors.length)return false;
  const companyIds=new Set(companies.map(x=>x.id)),projectIds=new Set(projects.map(x=>x.id));
