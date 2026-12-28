@@ -512,3 +512,12 @@ The new charter, research plan, requirements extension and domain model are rese
 - `npm run build`: SUCCESS — TypeScript/Vite production build completed.
 - Artifact `spark-web-dist` uploaded successfully (artifact ID `18046583852`).
 - The site and CRM source, contracts, regression tests and operational state are now green on this exact head. No browser-level IndexedDB transaction, offline or Android verification is implied.
+
+
+### Exact PR-head site CI confirmation — run #72 — 2026-12-28
+- GitHub Actions run `52290207435` completed SUCCESS on exact PR head `01eda0f617759a096cc351df036577e67cec7bd6`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 24 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist` uploaded successfully (artifact ID `18046583852`).
+- This confirms the current CRM/site code and operational state on the exact head. It does not imply browser IndexedDB, offline, GIS, Android, complete backup/restore or full product acceptance.
