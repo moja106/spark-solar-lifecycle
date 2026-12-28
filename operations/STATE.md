@@ -45,7 +45,9 @@ PR #4 historical description contains stale text stating that it remained open/u
 
 ## 4. Deployment
 
-The repository contains .github/workflows/deploy-pages.yml and Pages deployment automation. A current public deployment URL/status was not independently confirmed in this reconciliation; do not claim a live Pages URL until a successful deployment record or direct URL check is available.
+- Main Pages workflow run 52294807715 completed SUCCESS on main commit d102d6a8581242a22c1398c4842fa7c9190160a4. Both build and deploy jobs succeeded; npm install, npm test, npm run build and Pages artifact upload completed.
+- The standard GitHub Pages project-site URL pattern yields https://moja106.github.io/spark-solar-lifecycle/ for this owner/repository. The deployment job is verified, but direct public URL reachability/custom-domain status was not independently confirmed during this audit.
+- Governance PR #5 Pages workflow run 52315434516 completed SUCCESS on PR head 37aa2df87f694ebf5f40c42ed2e29449a4983b6b. Dependency install, tests, static build and Pages artifact upload succeeded; the deploy job was correctly skipped for the pull_request event.
 
 ## 5. Known gaps and blockers
 
@@ -81,6 +83,10 @@ IMPLEMENTED: source code or governance artifacts exist.
 TESTED/VERIFIED: only exact evidence and scope cited above.  
 OWNER-ACCEPTED: not yet recorded for this governance PR or complete product.
 
-## 8. Reconciliation history
+## 8. Governance PR verification checkpoint
+
+PR #5 current head at this checkpoint: 37aa2df87f694ebf5f40c42ed2e29449a4983b6b. GitHub Pages workflow run 52315434516 completed SUCCESS on that exact head; dependency installation, npm test, npm run build and artifact upload all passed. This is Web CI/build evidence for the governance branch only, not product acceptance. The deployment job was skipped on the PR event.
+
+## 9. Reconciliation history
 
 Earlier state entries and issue comments that describe PR #4 as open/unmerged, or refer to older CI checkpoints as the latest state, are historical records. They are not rewritten; the live GitHub PR metadata, main commit and exact-head CI evidence above supersede them.

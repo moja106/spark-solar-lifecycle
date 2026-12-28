@@ -22,7 +22,7 @@ Repository metadata/default branch; complete recursive tree; README and START_HE
 10. No Android source tree exists in the inspected repository. No comprehensive GIS implementation, full lifecycle workflow or complete workspace backup/restore is evidenced.
 11. Three named branches remain. The consultant branch is 62 ahead/1 behind main and corresponds to merged PR #4; validation branches each contain a validation-only commit and are behind main. None is an active baseline.
 12. Latest main CI run 52294807788 passed dependency installation, npm test, npm run build and artifact upload on exact main commit. This does not verify browser offline/E2E or product acceptance.
-13. GitHub Pages workflow exists, but live deployment URL/status was not independently confirmed in this audit.
+13. Main GitHub Pages workflow run 52294807715 completed successfully on main commit d102d6a8581242a22c1398c4842fa7c9190160a4, including successful deploy job. The conventional project URL is https://moja106.github.io/spark-solar-lifecycle/; direct public URL reachability/custom-domain status was not independently confirmed. PR #5 workflow run 52315434516 passed install, tests, build and artifact upload on PR head 37aa2df87f694ebf5f40c42ed2e29449a4983b6b; deploy was skipped for the PR event.
 
 ## Conflict register and dispositions
 
