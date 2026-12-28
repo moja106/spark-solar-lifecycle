@@ -44,7 +44,7 @@ Repository metadata/default branch; complete recursive tree; README and START_HE
 
 14. Foundation-era preliminary findings, technology/GIS research and evidence register are retained as research contributions, not archived as obsolete. Their metadata now points to the current mission; ADR-SPARK-011 supersedes any older pending stack recommendation.
 
-The retained evidence register was reconciled to the required A/B/C/D/X grade vocabulary; formerly mixed labels (A-, B/C and B-/C) were conservatively mapped to B or C without upgrading any discovery claim to VERIFIED.
+The retained evidence register was reconciled to the required A/B/C/D/X grade vocabulary; formerly mixed labels (A-, B/C and B-/C) were conservatively mapped to B or C; official but not independently verified technical sources were also kept at B without upgrading any discovery claim to VERIFIED.
 
 ## Dependency and authority summary
 
