@@ -268,3 +268,12 @@ The new charter, research plan, requirements extension and domain model are rese
 4. Extend backup/restore to the full consulting workspace with schema validation and integrity checks.
 5. Add browser E2E tests for the linked consultant workflow and offline persistence.
 6. Start the native Android application and Room schema from the same contracts; add cross-platform conformance fixtures.
+
+
+### CI diagnosis and corrective change — 2026-12-28
+- Pull-request workflow run `52258665626` completed with FAILURE.
+- Observed steps: dependency installation SUCCESS; Vitest SUCCESS (2 files, 10 tests); TypeScript/Vite build FAILURE.
+- Exact compiler diagnostic: `src/App.tsx(1,368): error TS6196: 'OpportunityStatus' is declared but never used.`
+- Corrective change removed the unused import in commit `1421007d463fc1b51841b499fce94dfe581d639d`.
+- Additional validation hardening was committed in `a24b9f98f23af04e220ab6e74e5bebcb6232439e`, `a70ecb761e96797a1e6311d92966aeb7072cbe11` and `d49270d8a199d9ee33b000e80d3518d3112be1de`: client email format and paired latitude/longitude checks with tests.
+- The failed run predates those corrective commits. A successful CI run for the current PR head has not yet been observed; build status remains NOT VERIFIED. Do not merge or claim build success on the basis of the earlier run.
