@@ -346,3 +346,13 @@ The new charter, research plan, requirements extension and domain model are rese
 3. Review financial solver behavior for multiple sign changes, no-root cases, non-finite intermediate values and root ambiguity; do not silently select a root.
 4. Reconcile this operational record with the PR body and canonical Issue #1.
 5. Continue the integrated client/opportunity/project/site workflow only after the engineering baseline is green.
+
+
+### Follow-up CI failure and payback correction — 2026-12-28
+- GitHub Actions run `52287873843` (run #44) executed against the corrected PR head then recorded as `d7d706bcd4c446fee6e9a658401d23280b41fc2e`.
+- The negative-IRR assertion passed; the new failure exposed a separate implementation defect: simple payback returned `100` years even though the project life was only two years.
+- Corrected `web/src/financial.ts` so simple and discounted payback are both reported as zero when CAPEX is zero, and payback is `null` when recovery lies beyond the modelled project life.
+  - Engine correction: `95145cf8387d912a59dfb510ad48779d8fa2f905`.
+  - Regression tests for project-life horizon and zero-CAPEX boundaries: `808b037ead581f331906a8722d6f1315bf771d33`.
+- The latest corrective commit is now `808b037ead581f331906a8722d6f1315bf771d33`; no CI run/status has yet been observed for this exact commit. The change remains IMPLEMENTED, not TESTED/VERIFIED.
+- PR #4 remains open and unmerged. The earlier CI run #44 is not evidence for the later payback correction.
