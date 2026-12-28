@@ -122,3 +122,22 @@ Open: final legal instrument taxonomy; signatory verification method; role hiera
 ## 9. State
 
 PROPOSED only. No platform baseline change is proposed. ADR-SPARK-011 remains authoritative for Android/Web technology.
+
+
+## 10. Supplemental corporate authority model (proposed)
+
+### CorporateAuthorityEvidence
+Evidence for the principal company's legal form, constitutive documents, amendments, appointments, board/shareholder resolutions, registration extracts, Official Gazette notices, signatory notices and powers of attorney. Preserve issuer, reference, issue/publication date, effective period, source URL, file hash, retrieval date, reviewer, verification state, supersession and revocation.
+
+### AuthorizedSignatory
+A person/role record linked to one or more CorporateAuthorityEvidence records. Store corporate position, appointment basis, sole/joint signature mode, co-signatories, permitted scope, monetary/subject limits, effective period and revocation state.
+
+### Legal-form-aware authority chain
+Corporate legal form and constitutive documents → company organ/board → managing director or other representative → current signatory authority → mandate approval/execution → consultant service scope and any separate external authority grant.
+
+A primary contact is not a legal signatory. A company signatory's authority is not the consultant's authority. No mandate may reach APPROVED/EXECUTED merely because a contact is present or the user selected a title. Require current, evidence-backed company signatory verification appropriate to the legal form. The exact legal treatment of each corporate form remains subject to current Persian primary-source review and expert review.
+
+### Required state controls
+UNVERIFIED → REVIEWED → VERIFIED, with EXPIRED and REVOKED terminal/invalidating states. Superseded evidence remains preserved. Only current VERIFIED evidence may support mandate approval/execution. User-entered metadata alone cannot create a VERIFIED state.
+
+This amendment remains PROPOSED and does not change ADR-SPARK-011.

@@ -85,3 +85,18 @@ RESEARCHED: initial R07 screen completed.
 PROPOSED: requirements in this document.  
 APPROVED: not yet.  
 IMPLEMENTED / TESTED / VERIFIED / ACCEPTED: not yet.
+
+
+## 9. Supplemental corporate-authority requirements (proposed)
+
+| ID | Requirement | Priority | Verification |
+|---|---|---:|---|
+| R07-FR-017 | PrincipalCompany shall record its Iranian legal form; unknown legal form must remain explicitly UNCONFIRMED. | P0 | Schema and validation tests. |
+| R07-FR-018 | The system shall distinguish primary contact, corporate officer, authorized signatory and consultant/mandate grantee. | P0 | Domain invariant and UI tests. |
+| R07-FR-019 | CorporateAuthorityEvidence shall preserve Articles of Association, amendments, registration/Official Gazette notices, board/shareholder resolutions and powers of attorney with provenance, hashes, dates and status. | P0 | Evidence-registry tests. |
+| R07-FR-020 | AuthorizedSignatory shall record position, appointment basis, sole/joint signature mode, co-signatories, scope, limits, validity, expiry and revocation. | P0 | Schema and authorization tests. |
+| R07-FR-021 | A mandate cannot be marked APPROVED or EXECUTED based solely on a primary contact or unverified signatory record. | P0 | Negative authorization tests. |
+| R07-FR-022 | Verification must be specific to legal form and current corporate evidence; a user-entered VERIFIED flag without reviewer/evidence provenance is invalid. | P0 | Provenance and state-transition tests. |
+| R07-FR-023 | Superseded, expired or revoked corporate authority records shall remain auditable and cannot authorize new actions. | P0 | Revocation and history tests. |
+
+These requirements are derived from `research/R07-CORPORATE-AUTHORITY-RESEARCH-002.md`. They are PROPOSED; no company-specific legal conclusion is established.

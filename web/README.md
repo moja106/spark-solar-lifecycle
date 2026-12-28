@@ -30,6 +30,7 @@ The production output is generated in `dist/` and is intended for static hosting
 - Persian RTL interface and Day/Night themes.
 
 ## Boundaries and known gaps
+- Company legal-form and signatory verification is not implemented; a primary contact is not a verified legal signatory.
 - Mandate approval, execution evidence capture, revision immutability, authority-grant administration and full audit/variation workflows are not yet complete.
 - The current client/counterparty records remain a transitional model; they are not the principal-company mandate.
 - No production GIS engine, legal/regulatory database, validated PV energy-yield model, bankability-grade financial model, synchronization, authentication or native Android application is delivered in this slice.
