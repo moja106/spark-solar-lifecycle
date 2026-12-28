@@ -364,3 +364,10 @@ The new charter, research plan, requirements extension and domain model are rese
 - The successful run validates the corrected negative-IRR behavior, discount-rate contract boundary, payback horizon and zero-CAPEX regression cases on this exact PR head.
 - This is Web unit-test and production-build verification only. It does not establish browser E2E, actual offline behavior, Android, cross-platform parity, full backup/restore or product acceptance.
 - PR #4 remains open and unmerged. The verified Web baseline is now suitable for the next scoped CRM increment.
+
+
+### Exact PR-head CI confirmation — run #47 — 2026-12-28
+- After the documentation checkpoint commit, GitHub Actions run `52288241595` completed with conclusion `SUCCESS` on exact PR head `bffacce7f9d83fa2cd04d4beb4fd4cb4a4b02792`.
+- Dependency installation, `npm test`, `npm run build` and artifact upload all succeeded.
+- All 16 unit tests passed; the TypeScript/Vite production build completed.
+- The result confirms the current PR head before this operational note. This note is documentation-only; a subsequent CI run is required to verify the resulting new exact head.
