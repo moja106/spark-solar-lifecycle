@@ -41,6 +41,14 @@ describe("transparent financial screening engine", () => {
     expect(result.simplePaybackYears).toBeNull();
     expect(result.discountedPaybackYears).toBeNull();
   });
+  it("does not report payback beyond the project life and treats zero CAPEX as immediate recovery", () => {
+    const short = calculateFinancialScenario({ ...base, annualGenerationKWh: 1, projectLifeYears: 2 });
+    expect(short.simplePaybackYears).toBeNull();
+    expect(short.discountedPaybackYears).toBeNull();
+    const zeroCapex = calculateFinancialScenario({ ...base, capexIRR: 0 });
+    expect(zeroCapex.simplePaybackYears).toBe(0);
+    expect(zeroCapex.discountedPaybackYears).toBe(0);
+  });
   it("rejects invalid financial inputs", () => {
     expect(() => calculateFinancialScenario({ ...base, discountRate: 1 })).toThrow(RangeError);
     expect(() => calculateFinancialScenario({ ...base, annualGenerationKWh: 0 })).toThrow(RangeError);
