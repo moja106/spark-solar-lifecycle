@@ -494,3 +494,12 @@ The new charter, research plan, requirements extension and domain model are rese
 - `npm run build`: SUCCESS — TypeScript/Vite production build completed.
 - Artifact `spark-web-dist` uploaded successfully (artifact ID `18047183028`).
 - This verifies the current CRM/site Web code on the exact head before this operational note. The new note commit requires its own CI run for exact-head verification.
+
+
+### Exact PR-head site CI confirmation — run #70 — 2026-12-28
+- GitHub Actions run `52289950611` completed SUCCESS on exact PR head `79e8346eb08e815b65e449c59091e3afe921d158`.
+- Dependency installation: SUCCESS.
+- `npm test`: SUCCESS — 3 test files, 24 tests passed.
+- `npm run build`: SUCCESS — TypeScript/Vite production build completed.
+- Artifact `spark-web-dist` uploaded successfully (artifact ID `18046838256`).
+- This confirms the current CRM/site implementation and operational record on the exact head before this note. The new state commit requires a final exact-head CI observation.
