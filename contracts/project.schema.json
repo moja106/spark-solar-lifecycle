@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moja106/spark-solar-lifecycle/blob/main/contracts/project.schema.json",
+  "title": "SPARK Solar Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id","title","jurisdiction","locationNote","capacityMWp","technology","stage","createdAt","updatedAt"],
+  "properties": {
+    "id": {"type":"string","minLength":1},
+    "title": {"type":"string","minLength":1},
+    "jurisdiction": {"const":"IR"},
+    "locationNote": {"type":"string"},
+    "capacityMWp": {"type":["number","null"],"exclusiveMinimum":0},
+    "technology": {"type":"string","minLength":1},
+    "stage": {"enum":["OPPORTUNITY","RESOURCE_ASSESSMENT","REGIONAL_SCREENING","SITE_DUE_DILIGENCE","GRID_FEASIBILITY","TECHNICAL_FEASIBILITY","LEGAL_PERMITS","FINANCIAL_FEASIBILITY","PROCUREMENT_EPC","CONSTRUCTION","COMMISSIONING","OPERATIONS_MAINTENANCE","REPOWERING","DECOMMISSIONING"]},
+    "createdAt": {"type":"string","format":"date-time"},
+    "updatedAt": {"type":"string","format":"date-time"}
+  }
+}
