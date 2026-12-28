@@ -168,6 +168,10 @@
           "format": "date-time"
         }
       },
+      "dependentRequired": {
+        "convertedProjectId": ["convertedAt"],
+        "convertedAt": ["convertedProjectId"]
+      },
       "additionalProperties": false
     },
     "site": {
