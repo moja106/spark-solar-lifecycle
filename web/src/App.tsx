@@ -280,6 +280,7 @@ export default function App() {
       address: siteForm.address.trim(),
       latitude,
       longitude,
+      coordinateReferenceSystem: latitude === undefined ? undefined : "EPSG:4326",
       areaHectares,
       landStatus: siteForm.landStatus,
       notes: siteForm.notes.trim(),
@@ -507,7 +508,7 @@ export default function App() {
             <h3>محل‌های ثبت‌شده</h3>
             {sites.length === 0 ? <p className="empty">هنوز محلی ثبت نشده است.</p> : sites.map(site => (
               <div className="crm-row" key={site.id}>
-                <div><b>{site.title}</b><small>{projects.find(project => project.id === site.projectId)?.title ?? "پروژه ناموجود"} · {site.province}، {site.city}</small><small>{landStatusLabels[site.landStatus]}{site.areaHectares ? " · " + site.areaHectares.toLocaleString("fa-IR") + " هکتار" : ""}{site.latitude !== undefined && site.longitude !== undefined ? " · " + site.latitude + ", " + site.longitude : ""}</small></div>
+                <div><b>{site.title}</b><small>{projects.find(project => project.id === site.projectId)?.title ?? "پروژه ناموجود"} · {site.province}، {site.city}</small><small>{landStatusLabels[site.landStatus]}{site.areaHectares ? " · " + site.areaHectares.toLocaleString("fa-IR") + " هکتار" : ""}{site.latitude !== undefined && site.longitude !== undefined ? " · " + site.latitude + ", " + site.longitude + " (EPSG:4326)" : ""}</small></div>
                 <button className="text-button" disabled={busy} onClick={() => editSite(site)}>ویرایش</button>
               </div>
             ))}
