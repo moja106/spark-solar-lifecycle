@@ -6,7 +6,7 @@
 **Canonical branch:** main  
 **State:** Governance realignment submitted in PR #5; open and awaiting owner review/acceptance.
 
-- Governance branch head before PR registration update: 5494b910b919f65fc407372a9018d053de19bb19.
+- Current governance branch head at 2026-12-28 14:36:55Z: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865.
 - Governance PR: https://github.com/moja106/spark-solar-lifecycle/pull/5 (open; not merged).
 
 ## 1. Verified repository baseline
@@ -47,7 +47,7 @@ PR #4 historical description contains stale text stating that it remained open/u
 
 - Main Pages workflow run 52294807715 completed SUCCESS on main commit d102d6a8581242a22c1398c4842fa7c9190160a4. Both build and deploy jobs succeeded; npm install, npm test, npm run build and Pages artifact upload completed.
 - The standard GitHub Pages project-site URL pattern yields https://moja106.github.io/spark-solar-lifecycle/ for this owner/repository. The deployment job is verified, but direct public URL reachability/custom-domain status was not independently confirmed during this audit.
-- Governance PR #5 Pages workflow run 52315434516 completed SUCCESS on PR head 37aa2df87f694ebf5f40c42ed2e29449a4983b6b. Dependency install, tests, static build and Pages artifact upload succeeded; the deploy job was correctly skipped for the pull_request event.
+- PR #5 latest-head verification is recorded in section 8 below.
 
 ## 5. Known gaps and blockers
 
@@ -85,8 +85,12 @@ OWNER-ACCEPTED: not yet recorded for this governance PR or complete product.
 
 ## 8. Governance PR verification checkpoint
 
-PR #5 current head at this checkpoint: 37aa2df87f694ebf5f40c42ed2e29449a4983b6b. GitHub Pages workflow run 52315434516 completed SUCCESS on that exact head; dependency installation, npm test, npm run build and artifact upload all passed. This is Web CI/build evidence for the governance branch only, not product acceptance. The deployment job was skipped on the PR event.
+Latest PR head: 5aa4974bfe26ccb610c7cd7ce6c6f75407957865 (2026-12-28 14:36:55Z). SPARK Web CI run 52316909264 and SPARK Web — GitHub Pages run 52316909263 both completed SUCCESS on this exact head. The latter verified build, tests and Pages artifact; deployment was correctly skipped for the pull_request event. These runs do not establish product or owner acceptance.
 
-## 9. Reconciliation history
+## 9. Deployment reconciliation
+
+Main-branch GitHub Pages deployment run 52294807715 completed SUCCESS on main commit d102d6a8581242a22c1398c4842fa7c9190160a4; both build and deploy jobs succeeded. The conventional project URL is https://moja106.github.io/spark-solar-lifecycle/. Direct public URL reachability and custom-domain status were not independently checked in this reconciliation. A PR Pages workflow success is a build/artifact result only, not a deployment.
+
+## 10. Reconciliation history
 
 Earlier state entries and issue comments that describe PR #4 as open/unmerged, or refer to older CI checkpoints as the latest state, are historical records. They are not rewritten; the live GitHub PR metadata, main commit and exact-head CI evidence above supersede them.
